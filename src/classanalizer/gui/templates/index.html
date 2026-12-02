@@ -717,6 +717,7 @@
             🔊 Narrated Audio Summary (TTS)
           </div>
           <p id="ttsNarrationText" style="font-size: 13px; margin-bottom: 12px; color: #cbd5e1;"></p>
+          <p id="ttsUnavailable" class="provider-help hidden" role="status">Audio could not be generated.</p>
           <button class="btn btn-secondary" id="btnPlayAudio" style="width: auto; padding: 8px 16px;" onclick="openTtsAudioFile()">
             ▶ Play Audio in System Player
           </button>
@@ -778,6 +779,7 @@
         btnOpenFolder: "📁 Open Folder",
         btnNewSession: "🔄 New Session",
         ttsAudioHeader: "🔊 Narrated Audio Summary (TTS)",
+        ttsUnavailable: "Audio could not be generated.",
         btnPlayAudio: "▶ Play Audio in System Player",
         lblMdPreview: "Study Guide Preview (.md)",
         validating: "Validating {provider}...",
@@ -829,6 +831,7 @@
         btnOpenFolder: "📁 Abrir Carpeta",
         btnNewSession: "🔄 Nueva Sesión",
         ttsAudioHeader: "🔊 Resumen Narrado en Audio (TTS)",
+        ttsUnavailable: "No se pudo generar el audio.",
         btnPlayAudio: "▶ Reproducir Audio en el Sistema",
         lblMdPreview: "Vista Previa de la Guía (.md)",
         validating: "Validando {provider}...",
@@ -919,6 +922,7 @@
       updateEl('btnOpenFolder', t('btnOpenFolder'));
       updateEl('btnNewSession', t('btnNewSession'));
       updateEl('ttsAudioHeader', t('ttsAudioHeader'));
+      updateEl('ttsUnavailable', t('ttsUnavailable'));
       updateEl('btnPlayAudio', t('btnPlayAudio'));
       updateEl('lblMdPreview', t('lblMdPreview'));
 
@@ -1211,6 +1215,8 @@
 
       document.getElementById('markdownPreview').innerText = artifacts.markdown_content;
       document.getElementById('ttsNarrationText').innerText = artifacts.tts_text;
+      document.getElementById('btnPlayAudio').classList.toggle('hidden', !artifacts.tts_audio_file);
+      document.getElementById('ttsUnavailable').classList.toggle('hidden', Boolean(artifacts.tts_audio_file));
     }
 
     function openGeneratedPdf() {

@@ -195,14 +195,15 @@ def process_audio_file(
         Exporter.export_pdf(markdown_text, pdf_file, language=language)
         
         status.update("[bold magenta]Generando narración en audio (TTS)...")
-        Exporter.export_tts_audio(tts_text, tts_file, language=language)
+        tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
-    send_notification("✨ Guía Generada", f"Tu guía de {subject} está lista en PDF, MD y Audio.")
+    formats = "PDF, MD y audio" if tts_audio else "PDF y MD"
+    send_notification("✨ Guía Generada", f"Tu guía de {subject} está lista en {formats}.")
     console.print(Panel.fit(
         f"[bold green]✨ ¡Guía de estudio generada exitosamente![/bold green]\n\n"
         f"📄 [cyan]Markdown:[/cyan] {md_file}\n"
         f"📕 [cyan]PDF:[/cyan]      {pdf_file}\n"
-        f"🔊 [cyan]Audio TTS:[/cyan] {tts_file}\n"
+        f"🔊 [cyan]Audio TTS:[/cyan] {tts_audio or 'No se pudo generar'}\n"
         f"🎙️ [cyan]Audio Raw:[/cyan] {audio_path}",
         title="🎓 Entregables Generados"
     ))

@@ -81,12 +81,12 @@ def handle_stop(
 
             Exporter.export_markdown(markdown_text, md_file)
             Exporter.export_pdf(markdown_text, pdf_file, language=language)
-            Exporter.export_tts_audio(tts_text, tts_file, language=language)
+            tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
             result["artifacts"] = {
                 "markdown": str(md_file),
                 "pdf": str(pdf_file),
-                "tts_audio": str(tts_file),
+                "tts_audio": str(tts_audio) if tts_audio else None,
                 "tts_summary_text": tts_text
             }
         return result

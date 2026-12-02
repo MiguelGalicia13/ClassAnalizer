@@ -195,7 +195,7 @@ class DesktopBridgeApi:
 
             Exporter.export_markdown(markdown_text, md_file)
             Exporter.export_pdf(markdown_text, pdf_file, language=language)
-            Exporter.export_tts_audio(tts_text, tts_file, language=language)
+            tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
             return {
                 "status": "success",
@@ -203,7 +203,7 @@ class DesktopBridgeApi:
                     "markdown_file": str(md_file),
                     "markdown_content": markdown_text,
                     "pdf_file": str(pdf_file),
-                    "tts_audio_file": str(tts_file),
+                    "tts_audio_file": str(tts_audio) if tts_audio else None,
                     "tts_text": tts_text,
                     "output_dir": str(out_dir)
                 }
