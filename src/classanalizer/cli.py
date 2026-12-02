@@ -156,7 +156,7 @@ def process_audio_file(
         provider_label = f"Anthropic Claude ({chosen_model})"
         processing_message = "Transcribiendo con Whisper y estructurando guía con Claude..."
     else:
-        chosen_model = model or GEMINI_MODEL or "gemini-3.7-flash"
+        chosen_model = model or GEMINI_MODEL
         provider_label = f"Google Gemini ({chosen_model})"
         processing_message = "Subiendo y estructurando guía pedagógica con Gemini..."
 

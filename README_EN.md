@@ -108,6 +108,8 @@ cp .env.example .env
 
 For Claude, `faster-whisper` will automatically download the configured `WHISPER_MODEL` (default `large-v3`) during the first analysis. You can use `medium`, `small`, or `base` to reduce disk and memory consumption.
 
+Gemini defaults to `gemini-4-hydrogen`.
+
 ---
 
 ### 4. Launch Desktop Application

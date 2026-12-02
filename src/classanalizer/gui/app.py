@@ -19,7 +19,7 @@ from classanalizer.config import (
     ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL,
     GEMINI_API_KEY,
-    GEMINI_MODEL,
+    GEMINI_HYDROGEN_MODEL,
     OUTPUT_DIR,
     TTS_VOICE,
 )
@@ -37,13 +37,18 @@ def get_configured_api_key(provider: str) -> str:
 def get_configured_model(provider: str) -> str:
     """Devuelve el modelo predeterminado del proveedor."""
     return {
-        "gemini": GEMINI_MODEL or "gemini-3.7-flash",
+        "gemini": GEMINI_HYDROGEN_MODEL,
         "anthropic": ANTHROPIC_MODEL or "claude-sonnet-5",
     }[provider]
 
 
 def get_models_for_ui(provider: str, api_key: str) -> list[dict[str, Any]]:
     """Obtiene modelos remotos y conserva opciones conocidas si falla la red."""
+    if provider == "gemini":
+        return [
+            model for model in fallback_models_for_provider(provider)
+            if model["id"] == GEMINI_HYDROGEN_MODEL
+        ]
     if not api_key:
         return fallback_models_for_provider(provider)
     try:
@@ -166,6 +171,8 @@ class DesktopBridgeApi:
             out_dir.mkdir(parents=True, exist_ok=True)
 
             selected_provider = normalize_provider(provider)
+            if selected_provider == "gemini":
+                model = GEMINI_HYDROGEN_MODEL
             analyzer = create_analyzer(
                 provider=selected_provider,
                 api_key=get_configured_api_key(selected_provider),

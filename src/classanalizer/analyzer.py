@@ -7,8 +7,9 @@ from typing import Any, Optional
 from google import genai
 from google.genai import types
 
+from classanalizer.analyzer_factory import fallback_models_for_provider
 from classanalizer.base_analyzer import BaseAnalyzer
-from classanalizer.config import GEMINI_API_KEY, GEMINI_MODEL
+from classanalizer.config import GEMINI_API_KEY, GEMINI_HYDROGEN_MODEL, GEMINI_MODEL
 from classanalizer.platform_utils import get_ffmpeg_binary
 from classanalizer.prompts import get_prompts
 
@@ -21,7 +22,7 @@ class GeminiAnalyzer(BaseAnalyzer):
                 "No se encontró GEMINI_API_KEY. Configúrala en el archivo .env o en tus variables de entorno.\n"
                 "Puedes obtener tu clave gratuita en: https://aistudio.google.com/app/apikey"
             )
-        self.default_model = model or GEMINI_MODEL or "gemini-3.7-flash"
+        self.default_model = model or GEMINI_MODEL
         self.client = genai.Client(api_key=self.api_key)
 
     @property
@@ -37,13 +38,8 @@ class GeminiAnalyzer(BaseAnalyzer):
             return False
 
     def list_available_models(self) -> list[dict[str, Any]]:
-        """Devuelve los modelos Gemini Flash que la interfaz puede seleccionar."""
-        return [
-            {"id": "gemini-3.7-flash", "name": "Gemini 3.7 Flash (Recomendado)"},
-            {"id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash"},
-            {"id": "gemini-3.5-flash", "name": "Gemini 3.5 Flash"},
-            {"id": "gemini-flash-latest", "name": "Gemini Flash Latest"},
-        ]
+        """Devuelve los modelos Gemini que la interfaz puede seleccionar."""
+        return fallback_models_for_provider("gemini")
 
     @staticmethod
     def _extract_audio_if_video(file_path: Path) -> tuple[Path, bool]:
@@ -67,10 +63,8 @@ class GeminiAnalyzer(BaseAnalyzer):
         primary_model: str,
         system_prompt: Optional[str] = None,
     ):
-        # Modelos flash permitidos en orden de fallback
-        candidate_models = [primary_model, "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest"]
-        seen = set()
-        models_to_try = [m for m in candidate_models if not (m in seen or seen.add(m))]
+        candidate_models = [primary_model, *(model["id"] for model in self.list_available_models())]
+        models_to_try = dict.fromkeys(candidate_models)
 
         last_error = None
         for model_name in models_to_try:
@@ -81,7 +75,7 @@ class GeminiAnalyzer(BaseAnalyzer):
                         contents=[audio_file_upload, prompt],
                         config=types.GenerateContentConfig(
                             system_instruction=system_prompt,
-                            temperature=0.3
+                            temperature=None if model_name == GEMINI_HYDROGEN_MODEL else 0.3,
                         )
                     )
                     if response.text:
@@ -97,7 +91,7 @@ class GeminiAnalyzer(BaseAnalyzer):
                     if "404" in err_msg or "NOT_FOUND" in err_msg or "PERMISSION_DENIED" in err_msg:
                         break
                     raise e
-        raise last_error
+        raise last_error or RuntimeError("Gemini no devolvió una guía de estudio.")
 
     def analyze_audio(
         self,

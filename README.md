@@ -105,6 +105,8 @@ cp .env.example .env
 
 Para Claude, `faster-whisper` descargará automáticamente el modelo configurado en `WHISPER_MODEL` (por defecto `large-v3`) la primera vez que se analice una grabación. Puedes usar `medium`, `small` o `base` si necesitas reducir el consumo de espacio y memoria.
 
+Gemini usa `gemini-4-hydrogen` por defecto.
+
 ### 4. Lanzar la Aplicación de Escritorio
 
 ```bash
