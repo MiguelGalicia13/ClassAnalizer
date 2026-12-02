@@ -1,4 +1,3 @@
-import re
 import subprocess
 import tempfile
 import time
@@ -8,7 +7,7 @@ from google import genai
 from google.genai import types
 
 from classanalizer.analyzer_factory import fallback_models_for_provider
-from classanalizer.base_analyzer import BaseAnalyzer
+from classanalizer.base_analyzer import BaseAnalyzer, split_analysis
 from classanalizer.config import GEMINI_API_KEY, GEMINI_HYDROGEN_MODEL, GEMINI_MODEL
 from classanalizer.platform_utils import get_ffmpeg_binary
 from classanalizer.prompts import get_prompts
@@ -148,13 +147,4 @@ class GeminiAnalyzer(BaseAnalyzer):
             if is_temp and proc_path.exists():
                 proc_path.unlink(missing_ok=True)
 
-        # 6. Extraer texto para TTS y Markdown limpio
-        tts_match = re.search(r"## 🎙️ RESUMEN_TTS_INICIO\s*(.*?)\s*## 🎙️ RESUMEN_TTS_FIN", full_text, re.DOTALL)
-        if tts_match:
-            tts_text = tts_match.group(1).strip()
-            clean_markdown = re.sub(r"## 🎙️ RESUMEN_TTS_INICIO.*?## 🎙️ RESUMEN_TTS_FIN", "", full_text, flags=re.DOTALL).strip()
-        else:
-            tts_text = "Resumen de la clase: " + full_text[:400].replace("#", "")
-            clean_markdown = full_text.strip()
-
-        return clean_markdown, tts_text
+        return split_analysis(full_text)

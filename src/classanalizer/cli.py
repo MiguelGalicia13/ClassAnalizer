@@ -17,6 +17,7 @@ from rich.live import Live
 
 from classanalizer.recorder import AudioRecorder
 from classanalizer.analyzer_factory import (
+    PROVIDERS,
     create_analyzer,
     list_models_for_provider,
     normalize_provider,
@@ -27,6 +28,7 @@ from classanalizer.config import (
     AI_PROVIDER,
     ANTHROPIC_MODEL,
     GEMINI_MODEL,
+    OPENAI_MODEL,
     OUTPUT_DIR,
     TTS_VOICE,
 )
@@ -155,6 +157,10 @@ def process_audio_file(
         chosen_model = model or ANTHROPIC_MODEL or "claude-sonnet-5"
         provider_label = f"Anthropic Claude ({chosen_model})"
         processing_message = "Transcribiendo con Whisper y estructurando guía con Claude..."
+    elif selected_provider == "openai":
+        chosen_model = model or OPENAI_MODEL
+        provider_label = f"OpenAI ({chosen_model})"
+        processing_message = "Transcribiendo con Whisper y estructurando guía con OpenAI..."
     else:
         chosen_model = model or GEMINI_MODEL
         provider_label = f"Google Gemini ({chosen_model})"
@@ -299,7 +305,7 @@ def main():
     # Stop
     p_stop = subparsers.add_parser("stop", help="Detiene la grabación y genera la guía")
     p_stop.add_argument("--no-analyze", action="store_true", help="Detiene la grabación sin procesar con IA")
-    p_stop.add_argument("--provider", "-p", choices=["gemini", "anthropic"], help="Proveedor de IA")
+    p_stop.add_argument("--provider", "-p", choices=PROVIDERS, help="Proveedor de IA")
     p_stop.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_stop.add_argument(
         "--language",
@@ -314,7 +320,7 @@ def main():
     p_analyze.add_argument("file", help="Ruta al archivo de audio/video (.mp3, .wav, .m4a, .mp4, .mkv)")
     p_analyze.add_argument("--subject", "-s", help="Nombre de la materia")
     p_analyze.add_argument("--outdir", "-o", help="Directorio donde guardar los resultados")
-    p_analyze.add_argument("--provider", "-p", choices=["gemini", "anthropic"], help="Proveedor de IA")
+    p_analyze.add_argument("--provider", "-p", choices=PROVIDERS, help="Proveedor de IA")
     p_analyze.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_analyze.add_argument(
         "--language",
@@ -332,7 +338,7 @@ def main():
     p_validate.add_argument(
         "--provider",
         "-p",
-        choices=["gemini", "anthropic"],
+        choices=PROVIDERS,
         help="Proveedor de IA (por defecto, AI_PROVIDER)",
     )
 

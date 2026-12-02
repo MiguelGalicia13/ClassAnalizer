@@ -20,6 +20,8 @@ from classanalizer.config import (
     ANTHROPIC_MODEL,
     GEMINI_API_KEY,
     GEMINI_HYDROGEN_MODEL,
+    OPENAI_API_KEY,
+    OPENAI_MODEL,
     OUTPUT_DIR,
     TTS_VOICE,
 )
@@ -31,6 +33,7 @@ def get_configured_api_key(provider: str) -> str:
     return {
         "gemini": GEMINI_API_KEY,
         "anthropic": ANTHROPIC_API_KEY,
+        "openai": OPENAI_API_KEY,
     }[provider].strip()
 
 
@@ -39,6 +42,7 @@ def get_configured_model(provider: str) -> str:
     return {
         "gemini": GEMINI_HYDROGEN_MODEL,
         "anthropic": ANTHROPIC_MODEL or "claude-sonnet-5",
+        "openai": OPENAI_MODEL,
     }[provider]
 
 

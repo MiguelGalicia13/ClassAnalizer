@@ -580,6 +580,7 @@
           <select id="providerSelect" onchange="onProviderChange(this.value)" disabled>
             <option value="gemini" id="optGemini">🔵 Google Gemini (Native Audio)</option>
             <option value="anthropic" id="optClaude">🟠 Anthropic Claude (Whisper + Claude)</option>
+            <option value="openai" id="optOpenAI">OpenAI (Whisper + GPT)</option>
           </select>
         </div>
       </div>
@@ -742,9 +743,11 @@
         lblProvider: "AI Provider",
         optGemini: "🔵 Google Gemini (Native Audio)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
+        optOpenAI: "OpenAI (Whisper + GPT)",
         btnValidateKey: "🔑 Validate API Key",
         providerHelpClaude: "Claude requires local Whisper transcription first. Initial model: large-v3.",
         providerHelpGemini: "Gemini accepts audio directly via its File API.",
+        providerHelpOpenAI: "OpenAI receives the transcription from local Whisper.",
         keyConfiguredNote: " API key configured.",
         keyMissingNote: " Set {variable} in .env or the environment and restart.",
         recCardTitle: "🎙️ Live Class Recording",
@@ -791,9 +794,11 @@
         lblProvider: "Proveedor de IA",
         optGemini: "🔵 Google Gemini (Audio nativo)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
+        optOpenAI: "OpenAI (Whisper + GPT)",
         btnValidateKey: "🔑 Validar API key",
         providerHelpClaude: "Claude requiere transcribir primero con Whisper local. Modelo inicial: large-v3.",
         providerHelpGemini: "Gemini acepta el audio directamente mediante su File API.",
+        providerHelpOpenAI: "OpenAI recibe la transcripción generada con Whisper local.",
         keyConfiguredNote: " Clave de API configurada.",
         keyMissingNote: " Configura {variable} en .env o en el entorno y reinicia.",
         recCardTitle: "🎙️ Grabar Clase en Vivo",
@@ -854,7 +859,7 @@
     }
 
     function providerLabel(provider = selectedProvider) {
-      return { gemini: 'Google Gemini', anthropic: 'Anthropic Claude' }[provider];
+      return { gemini: 'Google Gemini', anthropic: 'Anthropic Claude', openai: 'OpenAI' }[provider];
     }
 
     function applyLanguage(lang) {
@@ -882,6 +887,7 @@
       updateEl('lblProvider', t('lblProvider'));
       updateEl('optGemini', t('optGemini'));
       updateEl('optClaude', t('optClaude'));
+      updateEl('optOpenAI', t('optOpenAI'));
       updateEl('btnValidateKey', t('btnValidateKey'));
 
       updateEl('recCardTitle', t('recCardTitle'));
@@ -926,7 +932,7 @@
     function updateProviderCopy() {
       const label = providerLabel();
       const helpKey = {
-        gemini: 'providerHelpGemini', anthropic: 'providerHelpClaude'
+        gemini: 'providerHelpGemini', anthropic: 'providerHelpClaude', openai: 'providerHelpOpenAI'
       }[selectedProvider];
       const recModelLbl = document.getElementById('recModelLabel');
       const impModelLbl = document.getElementById('importModelLabel');
