@@ -577,23 +577,20 @@
       <div class="form-row">
         <div>
           <label for="providerSelect" id="lblProvider">AI Provider</label>
-          <select id="providerSelect" onchange="onProviderChange(this.value)">
+          <select id="providerSelect" onchange="onProviderChange(this.value)" disabled>
             <option value="gemini" id="optGemini">🔵 Google Gemini (Native Audio)</option>
             <option value="anthropic" id="optClaude">🟠 Anthropic Claude (Whisper + Claude)</option>
+            <option value="openai" id="optOpenAI">OpenAI (Whisper + GPT)</option>
           </select>
-        </div>
-        <div>
-          <label for="apiKeyInput" id="lblApiKey">Provider API Key</label>
-          <input type="password" id="apiKeyInput" placeholder="Using key configured in .env">
         </div>
       </div>
       <div style="display: flex; gap: 10px; align-items: center;">
-        <button class="btn btn-secondary" id="btnValidateKey" style="width: auto; padding: 9px 14px;" onclick="validateApiKey()">
+        <button class="btn btn-secondary" id="btnValidateKey" style="width: auto; padding: 9px 14px;" onclick="validateApiKey()" disabled>
           🔑 Validate API Key
         </button>
         <span id="providerHelp" class="provider-help"></span>
       </div>
-      <div id="validationMessage" class="validation-message"></div>
+      <div id="validationMessage" class="validation-message" role="status"></div>
     </section>
 
     <!-- 1. RECORD TAB -->
@@ -610,12 +607,7 @@
         </div>
         <div>
           <label id="recModelLabel">AI Model</label>
-          <select id="recModelSelect" onchange="syncModelSelection(this.value)">
-            <option value="gemini-3.7-flash" selected>⚡ Gemini 3.7 Flash (Recommended)</option>
-            <option value="gemini-3.6-flash">⚡ Gemini 3.6 Flash</option>
-            <option value="gemini-3.5-flash">⚡ Gemini 3.5 Flash</option>
-            <option value="gemini-flash-latest">⚡ Gemini Flash Latest</option>
-          </select>
+          <select id="recModelSelect" onchange="syncModelSelection(this.value)"></select>
         </div>
       </div>
 
@@ -680,12 +672,7 @@
         </div>
         <div>
           <label id="importModelLabel">AI Model</label>
-          <select id="importModelSelect" onchange="syncModelSelection(this.value)">
-            <option value="gemini-3.7-flash" selected>⚡ Gemini 3.7 Flash (Recommended)</option>
-            <option value="gemini-3.6-flash">⚡ Gemini 3.6 Flash</option>
-            <option value="gemini-3.5-flash">⚡ Gemini 3.5 Flash</option>
-            <option value="gemini-flash-latest">⚡ Gemini Flash Latest</option>
-          </select>
+          <select id="importModelSelect" onchange="syncModelSelection(this.value)"></select>
         </div>
       </div>
 
@@ -756,12 +743,13 @@
         lblProvider: "AI Provider",
         optGemini: "🔵 Google Gemini (Native Audio)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
-        lblApiKey: "Provider API Key",
-        apiKeyPlaceholder: "API key for {provider} (optional if configured in .env)",
+        optOpenAI: "OpenAI (Whisper + GPT)",
         btnValidateKey: "🔑 Validate API Key",
         providerHelpClaude: "Claude requires local Whisper transcription first. Initial model: large-v3.",
         providerHelpGemini: "Gemini accepts audio directly via its File API.",
-        keyConfiguredNote: " Key configured in .env.",
+        providerHelpOpenAI: "OpenAI receives the transcription from local Whisper.",
+        keyConfiguredNote: " API key configured.",
+        keyMissingNote: " Set {variable} in .env or the environment and restart.",
         recCardTitle: "🎙️ Live Class Recording",
         recCardDesc: "Capture real-time audio from Google Meet, Zoom, or system microphone.",
         lblRecSubject: "Subject / Class Name",
@@ -793,7 +781,7 @@
         btnPlayAudio: "▶ Play Audio in System Player",
         lblMdPreview: "Study Guide Preview (.md)",
         validating: "Validating {provider}...",
-        enterKeyWarning: "Please enter an API key to validate.",
+        keyValid: "✅ API key validated.",
         validateError: "Could not validate API key.",
         loadModelsError: "Could not load provider models."
       },
@@ -806,12 +794,13 @@
         lblProvider: "Proveedor de IA",
         optGemini: "🔵 Google Gemini (Audio nativo)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
-        lblApiKey: "API key del proveedor",
-        apiKeyPlaceholder: "API key de {provider} (opcional si está en .env)",
+        optOpenAI: "OpenAI (Whisper + GPT)",
         btnValidateKey: "🔑 Validar API key",
         providerHelpClaude: "Claude requiere transcribir primero con Whisper local. Modelo inicial: large-v3.",
         providerHelpGemini: "Gemini acepta el audio directamente mediante su File API.",
-        keyConfiguredNote: " Clave configurada en .env.",
+        providerHelpOpenAI: "OpenAI recibe la transcripción generada con Whisper local.",
+        keyConfiguredNote: " Clave de API configurada.",
+        keyMissingNote: " Configura {variable} en .env o en el entorno y reinicia.",
         recCardTitle: "🎙️ Grabar Clase en Vivo",
         recCardDesc: "Captura el audio de Google Meet, Zoom o micrófono del sistema en tiempo real.",
         lblRecSubject: "Nombre de la Materia / Clase",
@@ -843,7 +832,7 @@
         btnPlayAudio: "▶ Reproducir Audio en el Sistema",
         lblMdPreview: "Vista Previa de la Guía (.md)",
         validating: "Validando {provider}...",
-        enterKeyWarning: "Ingresa una API key para validarla.",
+        keyValid: "✅ Clave de API validada.",
         validateError: "No se pudo validar la API key.",
         loadModelsError: "No se pudieron cargar los modelos del proveedor."
       }
@@ -855,8 +844,9 @@
     let timerInterval = null;
     let secondsElapsed = 0;
     let currentArtifacts = null;
-    let selectedModel = 'gemini-3.7-flash';
+    let selectedModel = null;
     let selectedProvider = 'gemini';
+    let hasConfiguredKey = null;
     let isRecordingState = false;
 
     function t(key, params = {}) {
@@ -869,7 +859,7 @@
     }
 
     function providerLabel(provider = selectedProvider) {
-      return provider === 'anthropic' ? 'Anthropic Claude' : 'Google Gemini';
+      return { gemini: 'Google Gemini', anthropic: 'Anthropic Claude', openai: 'OpenAI' }[provider];
     }
 
     function applyLanguage(lang) {
@@ -897,7 +887,7 @@
       updateEl('lblProvider', t('lblProvider'));
       updateEl('optGemini', t('optGemini'));
       updateEl('optClaude', t('optClaude'));
-      updateEl('lblApiKey', t('lblApiKey'));
+      updateEl('optOpenAI', t('optOpenAI'));
       updateEl('btnValidateKey', t('btnValidateKey'));
 
       updateEl('recCardTitle', t('recCardTitle'));
@@ -939,28 +929,29 @@
       applyLanguage(isChecked ? 'es' : 'en');
     }
 
-    function getApiKeyInput() {
-      return document.getElementById('apiKeyInput').value.trim();
-    }
-
     function updateProviderCopy() {
       const label = providerLabel();
-      const isClaude = selectedProvider === 'anthropic';
+      const helpKey = {
+        gemini: 'providerHelpGemini', anthropic: 'providerHelpClaude', openai: 'providerHelpOpenAI'
+      }[selectedProvider];
       const recModelLbl = document.getElementById('recModelLabel');
       const impModelLbl = document.getElementById('importModelLabel');
       const btnStop = document.getElementById('btnStopRec');
       const btnAna = document.getElementById('btnAnalyzeImport');
       const help = document.getElementById('providerHelp');
-      const keyInp = document.getElementById('apiKeyInput');
 
       if (recModelLbl) recModelLbl.innerText = t('modelLabel', { provider: label });
       if (impModelLbl) impModelLbl.innerText = t('modelLabel', { provider: label });
       if (btnStop) btnStop.innerText = t('btnStopRec', { provider: label });
       if (btnAna) btnAna.innerText = t('btnAnalyzeImport', { provider: label });
       if (help) {
-        help.innerText = isClaude ? t('providerHelpClaude') : t('providerHelpGemini');
+        help.innerText = t(helpKey);
+        if (hasConfiguredKey === true) help.innerText += t('keyConfiguredNote');
+        if (hasConfiguredKey === false) {
+          help.innerText += t('keyMissingNote', { variable: `${selectedProvider.toUpperCase()}_API_KEY` });
+        }
       }
-      if (keyInp) keyInp.placeholder = t('apiKeyPlaceholder', { provider: label });
+      document.getElementById('btnValidateKey').disabled = !hasConfiguredKey;
     }
 
     function populateModelOptions(models, selected = null) {
@@ -980,8 +971,8 @@
       });
       if (selected && (models || []).some(model => model.id === selected)) {
         selectedModel = selected;
-      } else if (models && models.length > 0) {
-        selectedModel = models[0].id;
+      } else {
+        selectedModel = models?.[0]?.id ?? null;
       }
       syncModelSelection(selectedModel);
     }
@@ -996,43 +987,48 @@
 
     async function onProviderChange(provider) {
       selectedProvider = provider;
-      selectedModel = null;
-      document.getElementById('apiKeyInput').value = '';
+      hasConfiguredKey = null;
+      populateModelOptions([]);
       document.getElementById('validationMessage').innerText = '';
       document.getElementById('validationMessage').className = 'validation-message';
       updateProviderCopy();
 
       try {
-        const state = await window.pywebview.api.get_provider_state(provider, '');
-        populateModelOptions(state.available_models, state.model);
-        if (state.has_api_key) {
-          document.getElementById('providerHelp').innerText += t('keyConfiguredNote');
-        }
+        const state = await window.pywebview.api.get_provider_state(provider);
+        if (selectedProvider !== provider) return;
+        applyProviderState(state);
       } catch (err) {
+        if (selectedProvider !== provider) return;
         document.getElementById('validationMessage').innerText = t('loadModelsError');
         document.getElementById('validationMessage').className = 'validation-message error';
       }
     }
 
+    function applyProviderState(state) {
+      selectedProvider = state.provider;
+      hasConfiguredKey = state.has_api_key;
+      document.getElementById('providerSelect').value = selectedProvider;
+      updateProviderCopy();
+      populateModelOptions(state.available_models, state.model);
+    }
+
     async function validateApiKey() {
-      const key = getApiKeyInput();
+      if (!hasConfiguredKey) return;
+      const provider = selectedProvider;
       const message = document.getElementById('validationMessage');
-      if (!key) {
-        message.innerText = t('enterKeyWarning');
-        message.className = 'validation-message error';
-        return;
-      }
 
       message.innerText = t('validating', { provider: providerLabel() });
       message.className = 'validation-message';
       try {
-        const result = await window.pywebview.api.validate_api_key(selectedProvider, key);
-        message.innerText = result.is_valid ? `✅ ${result.message}` : `❌ ${result.message}`;
+        const result = await window.pywebview.api.validate_api_key(provider);
+        if (selectedProvider !== provider) return;
+        message.innerText = t(result.is_valid ? 'keyValid' : 'validateError');
         message.className = `validation-message ${result.is_valid ? 'success' : 'error'}`;
         if (result.is_valid && result.models) {
           populateModelOptions(result.models, selectedModel);
         }
       } catch (err) {
+        if (selectedProvider !== provider) return;
         message.innerText = t('validateError');
         message.className = 'validation-message error';
       }
@@ -1126,7 +1122,6 @@
             session.subject,
             selectedModel,
             selectedProvider,
-            getApiKeyInput(),
             currentLang
           );
           if (analysisRes.status === 'success') {
@@ -1183,7 +1178,6 @@
           subject,
           selectedModel,
           selectedProvider,
-          getApiKeyInput(),
           currentLang
         );
         if (res.status === 'success') {
@@ -1255,13 +1249,7 @@
         applyLanguage('en');
 
         const state = await window.pywebview.api.get_initial_state();
-        selectedProvider = state.provider || 'gemini';
-        document.getElementById('providerSelect').value = selectedProvider;
-        updateProviderCopy();
-        populateModelOptions(state.available_models, state.model);
-        if (state.has_api_key) {
-          document.getElementById('providerHelp').innerText += t('keyConfiguredNote');
-        }
+        applyProviderState(state);
         if (state.is_recording && state.active_session) {
           document.getElementById('recSubject').value = state.active_session.subject || '';
           setRecordingUI(true);
@@ -1269,7 +1257,10 @@
           document.getElementById('timerDisplay').innerText = formatTime(secondsElapsed);
         }
       } catch (e) {
-        console.error(e);
+        document.getElementById('validationMessage').innerText = t('loadModelsError');
+        document.getElementById('validationMessage').className = 'validation-message error';
+      } finally {
+        document.getElementById('providerSelect').disabled = false;
       }
     });
   </script>

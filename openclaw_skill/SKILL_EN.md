@@ -1,6 +1,6 @@
 ---
 name: class-analizer
-description: Records virtual classes (Google Meet, Zoom, Teams) and automatically generates study guides in Markdown, PDF, and audio narration (TTS) using Google Gemini or Anthropic Claude.
+description: Records virtual classes (Google Meet, Zoom, Teams) and automatically generates study guides in Markdown, PDF, and audio narration (TTS) using Google Gemini, Anthropic Claude, or OpenAI.
 ---
 
 # ClassAnalizer Skill for OpenClaw
@@ -9,7 +9,7 @@ description: Records virtual classes (Google Meet, Zoom, Teams) and automaticall
 
 This skill enables the OpenClaw agent to control class recordings and generate multi-format academic study summaries.
 
-The default provider is configured via `AI_PROVIDER=gemini` or `AI_PROVIDER=anthropic` in `.env`. When using Claude, audio is transcribed first using local `faster-whisper`, so the first run will download the local Whisper model.
+Set the default provider with `AI_PROVIDER` (`gemini`, `anthropic`, or `openai`) in `.env`. Claude and OpenAI use local transcription with `faster-whisper`, which downloads the Whisper model on the first run.
 
 ## Supported Commands and Triggers:
 

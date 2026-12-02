@@ -10,13 +10,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-# Modelo predeterminado actualizado a gemini-3.6-flash
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.7-flash")
+GEMINI_HYDROGEN_MODEL = "gemini-4-hydrogen"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL") or GEMINI_HYDROGEN_MODEL
 
 # --- Proveedor y modelos de IA ---
 AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL") or "gpt-6-luna"
 
 # Modelo Whisper local usado para proveedores sin entrada de audio nativa
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "large-v3")
