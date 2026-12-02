@@ -17,6 +17,8 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.7-flash")
 AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-flash")
 
 # Modelo Whisper local usado para proveedores sin entrada de audio nativa
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "large-v3")

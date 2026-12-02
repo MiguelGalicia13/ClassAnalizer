@@ -18,6 +18,7 @@ from rich.live import Live
 from classanalizer.recorder import AudioRecorder
 from classanalizer.analyzer_factory import (
     create_analyzer,
+    get_provider_balance,
     list_models_for_provider,
     normalize_provider,
     validate_provider_key,
@@ -26,6 +27,7 @@ from classanalizer.exporter import Exporter
 from classanalizer.config import (
     AI_PROVIDER,
     ANTHROPIC_MODEL,
+    DEEPSEEK_MODEL,
     GEMINI_MODEL,
     OUTPUT_DIR,
     TTS_VOICE,
@@ -155,6 +157,10 @@ def process_audio_file(
         chosen_model = model or ANTHROPIC_MODEL or "claude-sonnet-5"
         provider_label = f"Anthropic Claude ({chosen_model})"
         processing_message = "Transcribiendo con Whisper y estructurando guía con Claude..."
+    elif selected_provider == "deepseek":
+        chosen_model = model or DEEPSEEK_MODEL or "deepseek-v4-flash"
+        provider_label = f"DeepSeek ({chosen_model})"
+        processing_message = "Transcribiendo con Whisper y estructurando guía con DeepSeek..."
     else:
         chosen_model = model or GEMINI_MODEL or "gemini-3.7-flash"
         provider_label = f"Google Gemini ({chosen_model})"
@@ -270,6 +276,19 @@ def cmd_validate(args):
     except Exception as exc:
         console.print(f"[yellow]⚠ No se pudieron listar modelos: {exc}[/yellow]")
 
+    if provider == "deepseek":
+        try:
+            balance = get_provider_balance(provider)
+            availability = "disponible" if balance.get("is_available") else "no disponible"
+            console.print(f"[cyan]Saldo DeepSeek:[/cyan] {availability}")
+            for balance_info in balance.get("balance_infos", []):
+                console.print(
+                    f"  {balance_info.get('currency', 'N/A')}: "
+                    f"{balance_info.get('total_balance', 'N/A')}"
+                )
+        except Exception as exc:
+            console.print(f"[yellow]⚠ No se pudo consultar el saldo de DeepSeek: {exc}[/yellow]")
+
 def main():
     parser = argparse.ArgumentParser(
         prog="classanalizer",
@@ -299,7 +318,7 @@ def main():
     # Stop
     p_stop = subparsers.add_parser("stop", help="Detiene la grabación y genera la guía")
     p_stop.add_argument("--no-analyze", action="store_true", help="Detiene la grabación sin procesar con IA")
-    p_stop.add_argument("--provider", "-p", choices=["gemini", "anthropic"], help="Proveedor de IA")
+    p_stop.add_argument("--provider", "-p", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
     p_stop.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_stop.add_argument(
         "--language",
@@ -314,7 +333,7 @@ def main():
     p_analyze.add_argument("file", help="Ruta al archivo de audio/video (.mp3, .wav, .m4a, .mp4, .mkv)")
     p_analyze.add_argument("--subject", "-s", help="Nombre de la materia")
     p_analyze.add_argument("--outdir", "-o", help="Directorio donde guardar los resultados")
-    p_analyze.add_argument("--provider", "-p", choices=["gemini", "anthropic"], help="Proveedor de IA")
+    p_analyze.add_argument("--provider", "-p", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
     p_analyze.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_analyze.add_argument(
         "--language",
@@ -332,7 +351,7 @@ def main():
     p_validate.add_argument(
         "--provider",
         "-p",
-        choices=["gemini", "anthropic"],
+        choices=["gemini", "anthropic", "deepseek"],
         help="Proveedor de IA (por defecto, AI_PROVIDER)",
     )
 

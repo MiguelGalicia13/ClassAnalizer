@@ -580,6 +580,7 @@
           <select id="providerSelect" onchange="onProviderChange(this.value)">
             <option value="gemini" id="optGemini">🔵 Google Gemini (Native Audio)</option>
             <option value="anthropic" id="optClaude">🟠 Anthropic Claude (Whisper + Claude)</option>
+            <option value="deepseek" id="optDeepSeek">🟣 DeepSeek (Whisper + DeepSeek)</option>
           </select>
         </div>
         <div>
@@ -756,11 +757,13 @@
         lblProvider: "AI Provider",
         optGemini: "🔵 Google Gemini (Native Audio)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
+        optDeepSeek: "🟣 DeepSeek (Whisper + DeepSeek)",
         lblApiKey: "Provider API Key",
         apiKeyPlaceholder: "API key for {provider} (optional if configured in .env)",
         btnValidateKey: "🔑 Validate API Key",
         providerHelpClaude: "Claude requires local Whisper transcription first. Initial model: large-v3.",
         providerHelpGemini: "Gemini accepts audio directly via its File API.",
+        providerHelpDeepSeek: "DeepSeek transcribes first with local Whisper and structures your guide at very low cost.",
         keyConfiguredNote: " Key configured in .env.",
         recCardTitle: "🎙️ Live Class Recording",
         recCardDesc: "Capture real-time audio from Google Meet, Zoom, or system microphone.",
@@ -806,11 +809,13 @@
         lblProvider: "Proveedor de IA",
         optGemini: "🔵 Google Gemini (Audio nativo)",
         optClaude: "🟠 Anthropic Claude (Whisper + Claude)",
+        optDeepSeek: "🟣 DeepSeek (Whisper + DeepSeek)",
         lblApiKey: "API key del proveedor",
         apiKeyPlaceholder: "API key de {provider} (opcional si está en .env)",
         btnValidateKey: "🔑 Validar API key",
         providerHelpClaude: "Claude requiere transcribir primero con Whisper local. Modelo inicial: large-v3.",
         providerHelpGemini: "Gemini acepta el audio directamente mediante su File API.",
+        providerHelpDeepSeek: "DeepSeek transcribe primero con Whisper local y estructura tu guía a costo muy bajo.",
         keyConfiguredNote: " Clave configurada en .env.",
         recCardTitle: "🎙️ Grabar Clase en Vivo",
         recCardDesc: "Captura el audio de Google Meet, Zoom o micrófono del sistema en tiempo real.",
@@ -869,7 +874,9 @@
     }
 
     function providerLabel(provider = selectedProvider) {
-      return provider === 'anthropic' ? 'Anthropic Claude' : 'Google Gemini';
+      if (provider === 'anthropic') return 'Anthropic Claude';
+      if (provider === 'deepseek') return 'DeepSeek';
+      return 'Google Gemini';
     }
 
     function applyLanguage(lang) {
@@ -897,6 +904,7 @@
       updateEl('lblProvider', t('lblProvider'));
       updateEl('optGemini', t('optGemini'));
       updateEl('optClaude', t('optClaude'));
+      updateEl('optDeepSeek', t('optDeepSeek'));
       updateEl('lblApiKey', t('lblApiKey'));
       updateEl('btnValidateKey', t('btnValidateKey'));
 
@@ -945,7 +953,11 @@
 
     function updateProviderCopy() {
       const label = providerLabel();
-      const isClaude = selectedProvider === 'anthropic';
+      const helpKey = selectedProvider === 'anthropic'
+        ? 'providerHelpClaude'
+        : selectedProvider === 'deepseek'
+          ? 'providerHelpDeepSeek'
+          : 'providerHelpGemini';
       const recModelLbl = document.getElementById('recModelLabel');
       const impModelLbl = document.getElementById('importModelLabel');
       const btnStop = document.getElementById('btnStopRec');
@@ -958,7 +970,7 @@
       if (btnStop) btnStop.innerText = t('btnStopRec', { provider: label });
       if (btnAna) btnAna.innerText = t('btnAnalyzeImport', { provider: label });
       if (help) {
-        help.innerText = isClaude ? t('providerHelpClaude') : t('providerHelpGemini');
+        help.innerText = t(helpKey);
       }
       if (keyInp) keyInp.placeholder = t('apiKeyPlaceholder', { provider: label });
     }

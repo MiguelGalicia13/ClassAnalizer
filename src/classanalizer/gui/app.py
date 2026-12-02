@@ -18,6 +18,8 @@ from classanalizer.config import (
     AI_PROVIDER,
     ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL,
+    DEEPSEEK_API_KEY,
+    DEEPSEEK_MODEL,
     GEMINI_API_KEY,
     GEMINI_MODEL,
     OUTPUT_DIR,
@@ -28,13 +30,19 @@ from classanalizer.platform_utils import get_gui_backend, open_in_system_viewer
 
 def get_configured_api_key(provider: str) -> str:
     """Devuelve únicamente la clave configurada para un proveedor."""
-    return ANTHROPIC_API_KEY if provider == "anthropic" else GEMINI_API_KEY
+    if provider == "anthropic":
+        return ANTHROPIC_API_KEY
+    if provider == "deepseek":
+        return DEEPSEEK_API_KEY
+    return GEMINI_API_KEY
 
 
 def get_configured_model(provider: str) -> str:
     """Devuelve el modelo predeterminado del proveedor."""
     if provider == "anthropic":
         return ANTHROPIC_MODEL or "claude-sonnet-5"
+    if provider == "deepseek":
+        return DEEPSEEK_MODEL or "deepseek-v4-flash"
     return GEMINI_MODEL or "gemini-3.7-flash"
 
 
@@ -68,6 +76,7 @@ class DesktopBridgeApi:
             "api_key_configured": {
                 "gemini": bool(GEMINI_API_KEY),
                 "anthropic": bool(ANTHROPIC_API_KEY),
+                "deepseek": bool(DEEPSEEK_API_KEY),
             },
             "model": model,
             "available_models": available_models,

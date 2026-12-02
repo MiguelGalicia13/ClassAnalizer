@@ -98,7 +98,7 @@ def main():
     parser.add_argument("--action", choices=["start", "status", "stop"], required=True)
     parser.add_argument("--subject", default="Clase")
     parser.add_argument("--source", default="both", choices=["both", "meet", "mic"])
-    parser.add_argument("--provider", choices=["gemini", "anthropic"], help="Proveedor de IA")
+    parser.add_argument("--provider", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
     parser.add_argument("--model", help="Modelo específico del proveedor")
     parser.add_argument("--language", choices=["auto", "es", "en"], default="auto", help="Idioma de salida")
     parser.add_argument("--no-analyze", action="store_true")

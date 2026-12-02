@@ -2,7 +2,7 @@
 
 **[Español](README.md)** | **English**
 
-**ClassAnalizer** is an intelligent assistant and recorder for virtual (Google Meet, Zoom, Teams) or in-person classes. It works on Linux (PipeWire/PulseAudio) and Windows 10/11 x64 (WASAPI Loopback). It processes audio with **Google Gemini** or **Anthropic Claude**, automatically generating complete study guides in Markdown, PDF, and audio narrations (TTS).
+**ClassAnalizer** is an intelligent assistant and recorder for virtual (Google Meet, Zoom, Teams) or in-person classes. It works on Linux (PipeWire/PulseAudio) and Windows 10/11 x64 (WASAPI Loopback). It processes audio with **Google Gemini**, **Anthropic Claude**, or **DeepSeek**, automatically generating complete study guides in Markdown, PDF, and audio narrations (TTS).
 
 It includes a modern **Graphical Desktop Application (GUI)**, a **CLI**, and a **Skill for OpenClaw**.
 
@@ -12,7 +12,7 @@ It includes a modern **Graphical Desktop Application (GUI)**, a **CLI**, and a *
 
 - 🖥️ **Modern Desktop Application:** Visual interface with tabs for **Live Recording** (real-time timer, audio waves, source selector) and **Import Recordings** (drag/select files with automatic `.mp4` video audio extraction).
 - 🎙️ **Cross-Platform Capture:** Linux uses PipeWire/PulseAudio and Windows captures system output via WASAPI Loopback, with an option to mix the microphone.
-- 🧠 **AI-Powered Analysis:** Native audio processing with Gemini or Claude with local transcription via `faster-whisper`.
+- 🧠 **AI-Powered Analysis:** Native audio processing with Gemini, or local `faster-whisper` transcription for Claude and DeepSeek.
 - 📄 **Study Guide in Markdown (`.md`):** Executive summary, timeline, in-depth conceptual development, glossary, and exam-style question bank.
 - 📕 **Typeset PDF Document (`.pdf`):** Academic styling ready to print or read.
 - 🔊 **Narrated Audio Summary (`.mp3`):** Neural text-to-speech synthesis (TTS) to study on the go.
@@ -100,13 +100,13 @@ Ensure your audio server is running before recording. On Linux, verify with `pac
 
 ### 3. Configure AI Provider API Keys
 
-Copy `.env.example` to `.env` and configure `AI_PROVIDER=gemini` or `AI_PROVIDER=anthropic` along with your API key. Obtain keys from [Google AI Studio](https://aistudio.google.com/app/apikey) or [Anthropic Console](https://console.anthropic.com/settings/keys):
+Copy `.env.example` to `.env` and configure `AI_PROVIDER=gemini`, `AI_PROVIDER=anthropic`, or `AI_PROVIDER=deepseek` along with your API key. Obtain keys from [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys), or [DeepSeek Platform](https://platform.deepseek.com/api_keys):
 
 ```bash
 cp .env.example .env
 ```
 
-For Claude, `faster-whisper` will automatically download the configured `WHISPER_MODEL` (default `large-v3`) during the first analysis. You can use `medium`, `small`, or `base` to reduce disk and memory consumption.
+For Claude or DeepSeek, `faster-whisper` will automatically download the configured `WHISPER_MODEL` (default `large-v3`) during the first analysis. You can use `medium`, `small`, or `base` to reduce disk and memory consumption.
 
 ---
 
@@ -120,7 +120,7 @@ uv run classanalizer
 
 Inside the application you can:
 1. **Live Recording:** Enter the subject name, select the audio source, and click *Start Recording*. Monitor elapsed time with the live stopwatch (`00:00:00`) and stop recording when class ends to generate your study guide instantly.
-2. **Import Recordings:** Select an audio or video file (`.mp4`, `.mkv`, `.mp3`, etc.). The app extracts audio and sends it to the AI analyzer with one click.
+2. **Import Recordings:** Select an audio or video file (`.mp4`, `.mkv`, `.mp3`, etc.). The app extracts audio and sends it to the selected provider with one click.
 3. **Explore Results:** Open the generated PDF in your system viewer, play back the TTS audio summary, or inspect the Markdown guide.
 
 ---
@@ -179,9 +179,14 @@ makepkg -si
   uv run classanalizer analyze /path/to/class.mp4 \
     --provider anthropic --model claude-sonnet-5 --subject "Systems_Theory"
   ```
+- **Analyze with DeepSeek:**
+  ```bash
+  uv run classanalizer analyze /path/to/class.mp4 \
+    --provider deepseek --model deepseek-v4-flash --subject "Systems_Theory"
+  ```
 - **Validate API key and list available models:**
   ```bash
-  uv run classanalizer validate --provider anthropic
+  uv run classanalizer validate --provider deepseek
   ```
 
 ---

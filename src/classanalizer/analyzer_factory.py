@@ -17,15 +17,24 @@ ANTHROPIC_FALLBACK_MODELS = [
     {"id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5 (Rápido)"},
 ]
 
+DEEPSEEK_FALLBACK_MODELS = [
+    {"id": "deepseek-v4-flash", "name": "DeepSeek V4 Flash (Recomendado)"},
+    {"id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro (Máxima precisión)"},
+]
+
 
 def normalize_provider(provider: Optional[str] = None) -> str:
     selected = (provider or AI_PROVIDER).lower().strip()
-    aliases = {"google": "gemini", "claude": "anthropic"}
+    aliases = {
+        "google": "gemini",
+        "claude": "anthropic",
+        "deepseek-ai": "deepseek",
+    }
     selected = aliases.get(selected, selected)
-    if selected not in {"gemini", "anthropic"}:
+    if selected not in {"gemini", "anthropic", "deepseek"}:
         raise ValueError(
             f"Proveedor de IA no reconocido: '{selected}'. "
-            "Usa 'gemini' o 'anthropic'."
+            "Usa 'gemini', 'anthropic' o 'deepseek'."
         )
     return selected
 
@@ -37,6 +46,11 @@ def create_analyzer(
 ) -> BaseAnalyzer:
     """Crea el analizador correspondiente al proveedor seleccionado."""
     selected = normalize_provider(provider)
+    if selected == "deepseek":
+        from classanalizer.deepseek_analyzer import DeepSeekAnalyzer
+
+        return DeepSeekAnalyzer(api_key=api_key, model=model)
+
     if selected == "anthropic":
         from classanalizer.claude_analyzer import ClaudeAnalyzer
 
@@ -75,5 +89,23 @@ def list_models_for_provider(
 def fallback_models_for_provider(provider: str) -> list[dict[str, str]]:
     """Devuelve modelos conocidos para mostrar cuando no hay conexión o API key."""
     selected = normalize_provider(provider)
-    models = ANTHROPIC_FALLBACK_MODELS if selected == "anthropic" else GEMINI_FALLBACK_MODELS
+    if selected == "deepseek":
+        models = DEEPSEEK_FALLBACK_MODELS
+    elif selected == "anthropic":
+        models = ANTHROPIC_FALLBACK_MODELS
+    else:
+        models = GEMINI_FALLBACK_MODELS
     return [model.copy() for model in models]
+
+
+def get_provider_balance(
+    provider: str,
+    api_key: Optional[str] = None,
+) -> dict[str, Any]:
+    """Consulta saldo y disponibilidad cuando el proveedor lo soporta."""
+    selected = normalize_provider(provider)
+    if selected != "deepseek":
+        raise ValueError("La consulta de saldo solo está disponible para DeepSeek.")
+
+    analyzer = create_analyzer(provider=selected, api_key=api_key)
+    return analyzer.get_balance()

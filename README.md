@@ -2,7 +2,7 @@
 
 **Español** | [English](README_EN.md)
 
-**ClassAnalizer** es un asistente y grabador inteligente para clases virtuales (Google Meet, Zoom, Teams) o presenciales. Funciona en Linux (PipeWire/PulseAudio) y en Windows 10/11 x64 (WASAPI Loopback). Procesa el audio con **Google Gemini** o **Anthropic Claude**, generando automáticamente guías de estudio completas en Markdown, PDF y narraciones en audio (TTS).
+**ClassAnalizer** es un asistente y grabador inteligente para clases virtuales (Google Meet, Zoom, Teams) o presenciales. Funciona en Linux (PipeWire/PulseAudio) y en Windows 10/11 x64 (WASAPI Loopback). Procesa el audio con **Google Gemini**, **Anthropic Claude** o **DeepSeek**, generando automáticamente guías de estudio completas en Markdown, PDF y narraciones en audio (TTS).
 
 Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como con una **CLI** y una **Skill para OpenClaw**.
 
@@ -12,7 +12,7 @@ Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como c
 
 - 🖥️ **Aplicación de Escritorio Moderna:** Interfaz visual con pestañas para **Grabar en Vivo** (cronómetro en tiempo real, ondas de audio, selector de fuente) o **Importar Grabaciones** (arrastrar/seleccionar archivos con optimización automática de videos `.mp4`).
 - 🎙️ **Captura multiplataforma:** Linux usa PipeWire/PulseAudio y Windows captura la salida del sistema mediante WASAPI Loopback, con opción de mezclar el micrófono.
-- 🧠 **Análisis con IA:** Usa Gemini con audio nativo o Claude con transcripción local mediante `faster-whisper`.
+- 🧠 **Análisis con IA:** Usa Gemini con audio nativo, o Claude y DeepSeek con transcripción local mediante `faster-whisper`.
 - 📄 **Guía de Estudio en Markdown (`.md`):** Resumen ejecutivo, cronología, desarrollo conceptual a fondo, glosario y banco de preguntas tipo examen.
 - 📕 **Documento PDF Maquetado (`.pdf`):** Estilo académico listo para imprimir o leer.
 - 🔊 **Resumen Narrado en Audio (`.mp3`):** Síntesis de voz neuronal (TTS en español) para repasar escuchando.
@@ -97,13 +97,13 @@ Comprueba que el servidor de audio esté activo antes de grabar. Puedes verifica
 
 ### 3. Configurar la API Key del proveedor
 
-Copia `.env.example` a `.env` y configura `AI_PROVIDER=gemini` o `AI_PROVIDER=anthropic` junto con la clave del proveedor elegido. Las claves se obtienen en [Google AI Studio](https://aistudio.google.com/app/apikey) o [Anthropic Console](https://console.anthropic.com/settings/keys):
+Copia `.env.example` a `.env` y configura `AI_PROVIDER=gemini`, `AI_PROVIDER=anthropic` o `AI_PROVIDER=deepseek` junto con la clave del proveedor elegido. Las claves se obtienen en [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys) o [DeepSeek Platform](https://platform.deepseek.com/api_keys):
 
 ```bash
 cp .env.example .env
 ```
 
-Para Claude, `faster-whisper` descargará automáticamente el modelo configurado en `WHISPER_MODEL` (por defecto `large-v3`) la primera vez que se analice una grabación. Puedes usar `medium`, `small` o `base` si necesitas reducir el consumo de espacio y memoria.
+Para Claude o DeepSeek, `faster-whisper` descargará automáticamente el modelo configurado en `WHISPER_MODEL` (por defecto `large-v3`) la primera vez que se analice una grabación. Puedes usar `medium`, `small` o `base` si necesitas reducir el consumo de espacio y memoria.
 
 ### 4. Lanzar la Aplicación de Escritorio
 
@@ -115,7 +115,7 @@ uv run classanalizer
 
 Dentro de la aplicación podrás:
 1. **Grabar en Vivo:** Asigna nombre a la materia, elige la fuente de audio y pulsa *Iniciar Grabación*. Verás el cronómetro en tiempo real (`00:00:00`) y podrás detenerla cuando termine la clase para generar tu guía al instante.
-2. **Importar Grabación:** Selecciona un archivo de audio o video (`.mp4`, `.mkv`, `.mp3`, etc.). La app optimizará el video extrayendo el audio y lo enviará a Gemini con un solo clic.
+2. **Importar Grabación:** Selecciona un archivo de audio o video (`.mp4`, `.mkv`, `.mp3`, etc.). La app optimizará el video extrayendo el audio y lo enviará al proveedor seleccionado con un solo clic.
 3. **Explorar Resultados:** Abre el PDF directamente en tu visor, reproduce el audio TTS o consulta la guía en Markdown.
 
 ### 5. Instalar el Lanzador de Escritorio en Linux (.desktop)
@@ -172,10 +172,15 @@ makepkg -si
   ```bash
   uv run classanalizer analyze /ruta/a/clase.mp4 \
     --provider anthropic --model claude-sonnet-5 --subject "Teoria_de_Sistemas"
+    ```
+- **Analizar con DeepSeek:**
+  ```bash
+  uv run classanalizer analyze /ruta/a/clase.mp4 \
+    --provider deepseek --model deepseek-v4-flash --subject "Teoria_de_Sistemas"
   ```
 - **Validar la clave y listar modelos accesibles:**
   ```bash
-  uv run classanalizer validate --provider anthropic
+  uv run classanalizer validate --provider deepseek
   ```
 
 ---
@@ -188,4 +193,3 @@ Consulta la carpeta [`openclaw_skill/`](openclaw_skill/) para usar ClassAnalizer
 ## 📄 Licencia
 
 Este proyecto está distribuido bajo los términos de la Licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.
-
