@@ -97,7 +97,7 @@ Comprueba que el servidor de audio esté activo antes de grabar. Puedes verifica
 
 ### 3. Configurar la API Key del proveedor
 
-Copia `.env.example` a `.env` y configura `AI_PROVIDER=gemini` o `AI_PROVIDER=anthropic` junto con la clave del proveedor elegido. Las claves se obtienen en [Google AI Studio](https://aistudio.google.com/app/apikey) o [Anthropic Console](https://console.anthropic.com/settings/keys):
+Copia `.env.example` a `.env` y configura `AI_PROVIDER=gemini` o `AI_PROVIDER=anthropic` junto con la clave del proveedor elegido. La aplicación de escritorio carga el proveedor y su clave al abrirse desde `.env` o las variables de entorno. Las claves se obtienen en [Google AI Studio](https://aistudio.google.com/app/apikey) o [Anthropic Console](https://console.anthropic.com/settings/keys):
 
 ```bash
 cp .env.example .env

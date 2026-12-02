@@ -100,7 +100,7 @@ Ensure your audio server is running before recording. On Linux, verify with `pac
 
 ### 3. Configure AI Provider API Keys
 
-Copy `.env.example` to `.env` and configure `AI_PROVIDER=gemini` or `AI_PROVIDER=anthropic` along with your API key. Obtain keys from [Google AI Studio](https://aistudio.google.com/app/apikey) or [Anthropic Console](https://console.anthropic.com/settings/keys):
+Copy `.env.example` to `.env` and configure `AI_PROVIDER=gemini` or `AI_PROVIDER=anthropic` along with your API key. At startup, the desktop app loads the provider and its API key from `.env` or the environment. Obtain keys from [Google AI Studio](https://aistudio.google.com/app/apikey) or [Anthropic Console](https://console.anthropic.com/settings/keys):
 
 ```bash
 cp .env.example .env
