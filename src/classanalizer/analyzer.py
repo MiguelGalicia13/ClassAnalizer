@@ -59,37 +59,29 @@ class GeminiAnalyzer(BaseAnalyzer):
         self,
         audio_file_upload,
         prompt: str,
-        primary_model: str,
+        model: str,
         system_prompt: Optional[str] = None,
-    ):
-        candidate_models = [primary_model, *(model["id"] for model in self.list_available_models())]
-        models_to_try = dict.fromkeys(candidate_models)
-
+    ) -> str:
         last_error = None
-        for model_name in models_to_try:
-            for attempt in range(1, 4):
-                try:
-                    response = self.client.models.generate_content(
-                        model=model_name,
-                        contents=[audio_file_upload, prompt],
-                        config=types.GenerateContentConfig(
-                            system_instruction=system_prompt,
-                            temperature=None if model_name == GEMINI_HYDROGEN_MODEL else 0.3,
-                        )
-                    )
-                    if response.text:
-                        return response.text
-                except Exception as e:
-                    last_error = e
-                    err_msg = str(e)
-                    # Si es 503 (saturado) o 429 (límite de peticiones), esperar y reintentar
-                    if "503" in err_msg or "UNAVAILABLE" in err_msg or "429" in err_msg:
-                        time.sleep(3 * attempt)
-                        continue
-                    # Si el modelo no existe o no tiene permisos (404 / 403), probar siguiente modelo flash
-                    if "404" in err_msg or "NOT_FOUND" in err_msg or "PERMISSION_DENIED" in err_msg:
-                        break
-                    raise e
+        for attempt in range(1, 4):
+            try:
+                response = self.client.models.generate_content(
+                    model=model,
+                    contents=[audio_file_upload, prompt],
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=None if model == GEMINI_HYDROGEN_MODEL else 0.3,
+                    ),
+                )
+                if response.text:
+                    return response.text
+            except Exception as exc:
+                message = str(exc)
+                if "503" not in message and "UNAVAILABLE" not in message and "429" not in message:
+                    raise
+                last_error = exc
+                if attempt < 3:
+                    time.sleep(3 * attempt)
         raise last_error or RuntimeError("Gemini no devolvió una guía de estudio.")
 
     def analyze_audio(
@@ -133,7 +125,7 @@ class GeminiAnalyzer(BaseAnalyzer):
             full_text = self._call_gemini_with_resilience(
                 audio_file_upload,
                 prompt,
-                primary_model=selected_model,
+                model=selected_model,
                 system_prompt=system_prompt,
             )
 
