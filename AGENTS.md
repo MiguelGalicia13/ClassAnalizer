@@ -4,7 +4,7 @@
 
 - `src/classanalizer/` contains the application package. `cli.py` defines the command-line interface, `recorder.py` manages PipeWire/PulseAudio capture, `analyzer.py` integrates Gemini, `claude_analyzer.py` integrates Anthropic through local Whisper transcription, and `exporter.py` creates Markdown, PDF, and TTS outputs.
 - `base_analyzer.py`, `analyzer_factory.py`, and `transcriber.py` provide the shared provider interface, provider selection, and Claude STT pipeline.
-- `src/classanalizer/gui/` contains the PyQt6 desktop application and its HTML template.
+- `src/classanalizer/gui/` contains the Tkinter and ttk desktop application.
 - `openclaw_skill/` provides the JSON bridge and OpenClaw skill metadata.
 - `assets/`, `classanalizer.desktop`, `install.sh`, and `PKGBUILD` support Linux desktop installation and Arch packaging.
 - `README.md` documents user-facing workflows. Generated recordings and guides belong under the configured `OUTPUT_DIR`, not in the repository.

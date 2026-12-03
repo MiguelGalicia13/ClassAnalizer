@@ -24,7 +24,7 @@ Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como c
 
 ### Windows portable (10/11 x64)
 
-Descarga el ZIP de Windows desde la sección **Releases**, extráelo en una carpeta y ejecuta `ClassAnalizer.bat`. El paquete incluye `uv.exe`: en el primer inicio descargará Python 3.12 y las dependencias dentro del entorno de usuario, sin instalar Python ni solicitar permisos de administrador. Se necesita conexión a Internet durante esa primera ejecución y el runtime de Microsoft Edge WebView2 para la interfaz.
+Descarga el ZIP de Windows desde la sección **Releases**, extráelo en una carpeta y ejecuta `ClassAnalizer.bat`. El paquete incluye `uv.exe`. En el primer inicio, `uv` prepara Python 3.12 con Tcl/Tk y las dependencias dentro del entorno de usuario. Esa primera ejecución requiere conexión a Internet y se realiza sin permisos de administrador.
 
 Antes de iniciar, configura las claves localmente:
 
@@ -39,19 +39,19 @@ Para Linux se conserva WeasyPrint y la instalación de dependencias del sistema 
 
 ### 1. Instalar dependencias del sistema
 
-Para una instalación nativa en Linux, instala las herramientas de captura de audio, conversión multimedia, renderizado de PDF y notificaciones según tu distribución.
+Para una instalación nativa en Linux, instala las herramientas de captura de audio, conversión multimedia, renderizado de PDF y notificaciones según tu distribución. La interfaz usa `tkinter` y `ttk`, los módulos de Python para Tcl/Tk.
 
 #### Arch Linux, Manjaro y EndeavourOS
 
 ```bash
-sudo pacman -Syu --needed python uv ffmpeg pipewire pipewire-pulse wireplumber libnotify pango cairo gdk-pixbuf2 libffi
+sudo pacman -Syu --needed python tk uv ffmpeg pipewire pipewire-pulse wireplumber libnotify pango cairo gdk-pixbuf2 libffi
 ```
 
 #### Debian, Ubuntu, Linux Mint y derivados
 
 ```bash
 sudo apt update
-sudo apt install -y python3 python3-venv curl ffmpeg pipewire pipewire-pulse wireplumber \
+sudo apt install -y python3 python3-venv python3-tk curl ffmpeg pipewire pipewire-pulse wireplumber \
   pulseaudio-utils libnotify-bin libcairo2 libpango-1.0-0 libpangoft2-1.0-0 \
   libharfbuzz-subset0 libffi-dev
 ```
@@ -59,7 +59,7 @@ sudo apt install -y python3 python3-venv curl ffmpeg pipewire pipewire-pulse wir
 #### Fedora
 
 ```bash
-sudo dnf install -y python3 curl ffmpeg pipewire pipewire-pulseaudio wireplumber \
+sudo dnf install -y python3 python3-tkinter curl ffmpeg pipewire pipewire-pulseaudio wireplumber \
   pulseaudio-utils libnotify pango cairo gdk-pixbuf2 libffi
 ```
 
@@ -76,7 +76,7 @@ sudo zypper install -y python3 curl ffmpeg pipewire pipewire-pulseaudio wireplum
   pulseaudio-utils libnotify-tools pango cairo gdk-pixbuf libffi
 ```
 
-En otras distribuciones, instala los equivalentes de `ffmpeg`, `pipewire` o `pulseaudio`, `wireplumber`, `pango` y `libffi` con su gestor de paquetes.
+En otras distribuciones, instala los equivalentes de `ffmpeg`, `pipewire` o `pulseaudio`, `wireplumber`, `pango` y `libffi` con su gestor de paquetes. En openSUSE y otras distribuciones, si usas el Python del sistema, instala también el paquete de Tkinter correspondiente a esa versión de Python.
 
 ### 2. Preparar Python y el entorno del proyecto
 
@@ -91,7 +91,10 @@ Desde la raíz del repositorio, instala Python 3.14 y las dependencias bloqueada
 ```bash
 uv python install 3.14
 uv sync
+uv run python -c "import tkinter; print(tkinter.TkVersion)"
 ```
+
+Si el Python del sistema no puede cargar Tkinter, puedes usar el Python de `uv`, que incluye Tcl/Tk. Ejecuta `uv python install 3.14` y luego `uv sync --managed-python` para que el proyecto use ese intérprete. `bash install.sh` instala el acceso directo y el icono después de preparar el entorno.
 
 Comprueba que el servidor de audio esté activo antes de grabar. Puedes verificarlo con `pactl info`; debe mostrar un servidor PulseAudio o PulseAudio sobre PipeWire.
 
@@ -122,17 +125,15 @@ Dentro de la aplicación podrás:
 
 ### 5. Instalar el Lanzador de Escritorio en Linux (.desktop)
 
-Para integrar ClassAnalizer en tu entorno de escritorio (GNOME, KDE, XFCE, Rofi, etc.) y tener el comando `classanalizer` disponible en tu terminal:
+Después de instalar las dependencias y comprobar Tcl/Tk, ejecuta desde la raíz del proyecto:
 
 ```bash
 bash install.sh
 ```
 
-Este script automatiza:
-- El enlace simbólico en `~/.local/bin/classanalizer`.
-- La instalación del icono SVG en `~/.local/share/icons/hicolor/scalable/apps/classanalizer.svg`.
-- El archivo de acceso directo `classanalizer.desktop` en `~/.local/share/applications/`.
-- La actualización de la base de datos de aplicaciones y caché de iconos.
+Busca **ClassAnalizer** en el menú de aplicaciones para abrir la interfaz de Tkinter. El script instala el acceso directo, el icono y el enlace `~/.local/bin/classanalizer` para tu usuario. Si ya tenías un lanzador de una versión anterior, vuelve a ejecutar el script para actualizarlo.
+
+Si la ventana no abre desde el menú, ejecuta `~/.local/bin/classanalizer gui` en una terminal para ver el mensaje de error.
 
 ---
 
