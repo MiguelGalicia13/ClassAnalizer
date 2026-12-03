@@ -35,4 +35,6 @@ No test framework or test directory is currently committed. For changes, at mini
 
 ## Commit & Pull Request Guidelines
 
-Recent commits use short, imperative-style Conventional Commit prefixes such as `feat:`. Follow that pattern (`feat:`, `fix:`, `docs:`, `refactor:`) with a concise Spanish or English summary. Pull requests should explain the user-visible change, list verification commands, note Linux/system dependencies, and include screenshots for GUI changes. Call out changes to environment variables, Gemini/Claude models, Whisper settings, packaging, or generated output formats.
+Create a separate commit on the current branch after completing and verifying each feature, fix, or other cohesive change. Stage only the changes that belong to that commit. Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`) with a concise, imperative summary in Spanish or English.
+
+Pull requests should explain the user-visible change, list verification commands, note Linux/system dependencies, and include screenshots for GUI changes. Call out changes to environment variables, Gemini/Claude models, Whisper settings, packaging, or generated output formats.
