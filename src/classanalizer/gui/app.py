@@ -1,9 +1,5 @@
-import json
-import threading
 from pathlib import Path
 from typing import Optional, Dict, Any
-
-import webview
 
 from classanalizer.recorder import AudioRecorder
 from classanalizer.analyzer_factory import (
@@ -23,9 +19,8 @@ from classanalizer.config import (
     OPENAI_API_KEY,
     OPENAI_MODEL,
     OUTPUT_DIR,
-    TTS_VOICE,
 )
-from classanalizer.platform_utils import get_gui_backend, open_in_system_viewer
+from classanalizer.platform_utils import open_in_system_viewer
 
 
 def get_configured_api_key(provider: str) -> str:
@@ -62,12 +57,6 @@ def get_models_for_ui(provider: str, api_key: str) -> list[dict[str, Any]]:
 
 
 class DesktopBridgeApi:
-    def __init__(self):
-        self._window: Optional[webview.Window] = None
-
-    def set_window(self, window: webview.Window):
-        self._window = window
-
     def get_initial_state(self) -> Dict[str, Any]:
         """Devuelve el estado inicial del sistema al cargar la UI."""
         return {
@@ -102,35 +91,6 @@ class DesktopBridgeApi:
         if is_valid:
             result["models"] = get_models_for_ui(selected_provider, api_key)
         return result
-
-    def select_file_dialog(self) -> Dict[str, Any]:
-        """Abre un diálogo nativo de Linux para seleccionar un archivo de audio o video."""
-        if not self._window:
-            return {"status": "error", "message": "Ventana no inicializada"}
-
-        file_types = (
-            "Audios y Videos (*.mp3;*.wav;*.m4a;*.mp4;*.mkv;*.webm;*.ogg;*.aac;*.flac)",
-            "Todos los archivos (*.*)"
-        )
-        result = self._window.create_file_dialog(
-            webview.OPEN_DIALOG,
-            allow_multiple=False,
-            file_types=file_types
-        )
-
-        if result and len(result) > 0:
-            selected_path = Path(result[0])
-            size_mb = selected_path.stat().st_size / (1024 * 1024)
-            is_video = selected_path.suffix.lower() in {".mp4", ".mkv", ".mov", ".avi", ".webm"}
-            return {
-                "status": "success",
-                "path": str(selected_path),
-                "filename": selected_path.name,
-                "size_str": f"{size_mb:.2f} MB" if size_mb >= 1 else f"{size_mb * 1024:.1f} KB",
-                "is_video": is_video,
-                "suggested_subject": selected_path.stem.replace("_", " ").replace("-", " ").title()
-            }
-        return {"status": "cancelled"}
 
     def start_recording(self, subject: str, source: str) -> Dict[str, Any]:
         try:
@@ -221,21 +181,24 @@ def time_now_date() -> str:
     return datetime.datetime.now().strftime("%Y-%m-%d")
 
 
-def launch_gui():
-    api = DesktopBridgeApi()
-    html_path = Path(__file__).resolve().parent / "templates" / "index.html"
+def launch_gui() -> None:
+    try:
+        import tkinter as tk
+    except ImportError as error:
+        raise SystemExit(
+            "La interfaz requiere Python con Tcl/Tk. En Arch instala tk. "
+            "Consulta las dependencias de tu distribución en el README."
+        ) from error
 
-    window = webview.create_window(
-        title="🎓 ClassAnalizer — Grabador Inteligente y Asistente de Clases",
-        url=str(html_path),
-        js_api=api,
-        width=1120,
-        height=820,
-        min_size=(900, 650),
-        background_color="#0f172a"
-    )
-    api.set_window(window)
-    webview.start(gui=get_gui_backend(), debug=False)
+    from classanalizer.gui.window import DesktopWindow
+
+    try:
+        root = tk.Tk(className="ClassAnalizer")
+    except tk.TclError as error:
+        raise SystemExit(f"No se pudo iniciar la interfaz de ClassAnalizer: {error}") from error
+
+    DesktopWindow(root, DesktopBridgeApi())
+    root.mainloop()
 
 
 if __name__ == "__main__":

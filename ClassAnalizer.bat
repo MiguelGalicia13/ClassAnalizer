@@ -35,6 +35,7 @@ chcp 65001 >nul
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 set "UV_PYTHON=3.12"
+set "UV_MANAGED_PYTHON=1"
 set "UV_PROJECT_ENVIRONMENT=%APP_ROOT%\.venv"
 set "UV_CACHE_DIR=%APP_ROOT%\.uv-cache"
 
