@@ -2,7 +2,7 @@
 
 **[Español](README.md)** | **English**
 
-**ClassAnalizer** is an intelligent assistant and recorder for virtual (Google Meet, Zoom, Teams) or in-person classes. It works on Linux (PipeWire/PulseAudio) and Windows 10/11 x64 (WASAPI Loopback). It processes audio with **Google Gemini**, **Anthropic Claude**, or **OpenAI**, automatically generating complete study guides in Markdown, PDF, and audio narrations (TTS).
+**ClassAnalizer** is an intelligent assistant and recorder for virtual (Google Meet, Zoom, Teams) or in-person classes. It works on Linux (PipeWire/PulseAudio) and Windows 10/11 x64 (WASAPI Loopback). It processes audio with **Google Gemini**, **Anthropic Claude**, **OpenAI**, or **DeepSeek** and generates study guides in Markdown, PDF, and audio narrations (TTS).
 
 It includes a modern **Graphical Desktop Application (GUI)**, a **CLI**, and a **Skill for OpenClaw**.
 
@@ -12,7 +12,7 @@ It includes a modern **Graphical Desktop Application (GUI)**, a **CLI**, and a *
 
 - 🖥️ **Desktop application:** Dark Tkinter interface with a sidebar for recording, importing audio or video files, and viewing results.
 - 🎙️ **Cross-Platform Capture:** Linux uses PipeWire/PulseAudio and Windows captures system output via WASAPI Loopback, with an option to mix the microphone.
-- 🧠 **AI-Powered Analysis:** Native audio processing with Gemini, or local transcription via `faster-whisper` with Claude and OpenAI.
+- 🧠 **AI-Powered Analysis:** Native audio processing with Gemini or local transcription via `faster-whisper` with Claude, OpenAI, and DeepSeek.
 - 📄 **Study Guide in Markdown (`.md`):** Executive summary, timeline, in-depth conceptual development, glossary, and exam-style question bank.
 - 📕 **Typeset PDF Document (`.pdf`):** Academic styling ready to print or read.
 - 🔊 **Narrated Audio Summary (`.mp3`):** Neural text-to-speech synthesis (TTS) to study on the go.
@@ -107,13 +107,13 @@ Ensure your audio server is running before recording. On Linux, verify with `pac
 
 ### 3. Configure AI Provider API Keys
 
-Copy `.env.example` to `.env` and set `AI_PROVIDER` to `gemini`, `anthropic`, or `openai`. At startup, the desktop app loads the provider and its API key from `.env` or the environment. Get a key from [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys), or [OpenAI Platform](https://platform.openai.com/api-keys).
+Copy `.env.example` to `.env` and set `AI_PROVIDER` to `gemini`, `anthropic`, `openai`, or `deepseek`. At startup, the desktop app loads the provider and its API key from `.env` or the environment. Get a key from [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys), [OpenAI Platform](https://platform.openai.com/api-keys), or [DeepSeek Platform](https://platform.deepseek.com/api_keys).
 
 ```bash
 cp .env.example .env
 ```
 
-For Claude and OpenAI, `faster-whisper` will automatically download the configured `WHISPER_MODEL` (default `large-v3`) during the first analysis. You can use `medium`, `small`, or `base` to reduce disk and memory consumption.
+For Claude, OpenAI, and DeepSeek, `faster-whisper` will automatically download the configured `WHISPER_MODEL` (default `large-v3`) during the first analysis. You can use `medium`, `small`, or `base` to reduce disk and memory consumption.
 
 Gemini defaults to `gemini-4-hydrogen`. For OpenAI, choose `gpt-6-luna` or `gpt-6.2-sol` in the GUI or set `OPENAI_MODEL`.
 
@@ -191,9 +191,14 @@ makepkg -si
   uv run classanalizer analyze /path/to/class.mp4 \
     --provider anthropic --model claude-sonnet-5 --subject "Systems_Theory"
   ```
+- **Analyze with DeepSeek:**
+  ```bash
+  uv run classanalizer analyze /path/to/class.mp4 \
+    --provider deepseek --model deepseek-v4-flash --subject "Systems_Theory"
+  ```
 - **Validate API key and list available models:**
   ```bash
-  uv run classanalizer validate --provider anthropic
+  uv run classanalizer validate --provider deepseek
   ```
 
 ---

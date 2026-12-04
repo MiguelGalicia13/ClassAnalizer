@@ -1,6 +1,6 @@
 ---
 name: class-analizer
-description: Graba clases virtuales (Google Meet) y genera automáticamente guías de estudio en Markdown, PDF y narración en audio (TTS) utilizando Google Gemini, Anthropic Claude u OpenAI.
+description: Graba clases virtuales (Google Meet) y genera automáticamente guías de estudio en Markdown, PDF y narración en audio (TTS) utilizando Google Gemini, Anthropic Claude, OpenAI o DeepSeek.
 ---
 
 # ClassAnalizer Skill para OpenClaw
@@ -9,7 +9,7 @@ description: Graba clases virtuales (Google Meet) y genera automáticamente guí
 
 Esta habilidad permite al agente OpenClaw controlar grabaciones de clases y generar resúmenes académicos multiformato.
 
-El proveedor por defecto se configura con `AI_PROVIDER` (`gemini`, `anthropic` u `openai`) en `.env`. Claude y OpenAI usan transcripción local con `faster-whisper`, que descarga el modelo de Whisper en la primera ejecución.
+El proveedor por defecto se configura con `AI_PROVIDER` (`gemini`, `anthropic`, `openai` o `deepseek`) en `.env`. Claude, OpenAI y DeepSeek usan transcripción local con `faster-whisper`, que descarga el modelo de Whisper en la primera ejecución.
 
 ## Comandos y Triggers Soportados:
 
@@ -26,5 +26,4 @@ El proveedor por defecto se configura con `AI_PROVIDER` (`gemini`, `anthropic` u
    - Ejecución: `uv run python openclaw_skill/bridge.py --action stop --json`
    - El agente recibe las rutas del archivo Markdown, PDF y audio TTS generado, y puede enviar el resumen directamente al usuario en Telegram/WhatsApp.
 
-Para seleccionar un proveedor, modelo o idioma puntualmente, agrega `--provider anthropic`, `--model claude-sonnet-5` o `--language en` / `--language es` / `--language auto` al comando `stop`.
-
+Para seleccionar un proveedor, modelo o idioma puntualmente, agrega `--provider deepseek`, `--model deepseek-v4-flash` o `--language en` / `--language es` / `--language auto` al comando `stop`.

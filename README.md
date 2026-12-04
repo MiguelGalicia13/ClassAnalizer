@@ -2,7 +2,7 @@
 
 **Español** | [English](README_EN.md)
 
-**ClassAnalizer** es un asistente y grabador inteligente para clases virtuales (Google Meet, Zoom, Teams) o presenciales. Funciona en Linux (PipeWire/PulseAudio) y en Windows 10/11 x64 (WASAPI Loopback). Procesa el audio con **Google Gemini**, **Anthropic Claude** u **OpenAI**, generando automáticamente guías de estudio completas en Markdown, PDF y narraciones en audio (TTS).
+**ClassAnalizer** es un asistente y grabador inteligente para clases virtuales (Google Meet, Zoom, Teams) o presenciales. Funciona en Linux (PipeWire/PulseAudio) y en Windows 10/11 x64 (WASAPI Loopback). Procesa el audio con **Google Gemini**, **Anthropic Claude**, **OpenAI** o **DeepSeek** y genera guías de estudio en Markdown, PDF y narraciones en audio (TTS).
 
 Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como con una **CLI** y una **Skill para OpenClaw**.
 
@@ -12,7 +12,7 @@ Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como c
 
 - 🖥️ **Aplicación de escritorio:** Interfaz oscura de Tkinter con navegación lateral para grabar, importar archivos de audio o video y consultar resultados.
 - 🎙️ **Captura multiplataforma:** Linux usa PipeWire/PulseAudio y Windows captura la salida del sistema mediante WASAPI Loopback, con opción de mezclar el micrófono.
-- 🧠 **Análisis con IA:** Usa Gemini con audio nativo o Claude y OpenAI con transcripción local mediante `faster-whisper`.
+- 🧠 **Análisis con IA:** Usa Gemini con audio nativo o Claude, OpenAI y DeepSeek con transcripción local mediante `faster-whisper`.
 - 📄 **Guía de Estudio en Markdown (`.md`):** Resumen ejecutivo, cronología, desarrollo conceptual a fondo, glosario y banco de preguntas tipo examen.
 - 📕 **Documento PDF Maquetado (`.pdf`):** Estilo académico listo para imprimir o leer.
 - 🔊 **Resumen Narrado en Audio (`.mp3`):** Síntesis de voz neuronal (TTS en español) para repasar escuchando.
@@ -102,13 +102,13 @@ Comprueba que el servidor de audio esté activo antes de grabar. Puedes verifica
 
 ### 3. Configurar la API Key del proveedor
 
-Copia `.env.example` a `.env` y configura `AI_PROVIDER` como `gemini`, `anthropic` u `openai`. La aplicación de escritorio carga el proveedor y su clave al abrirse desde `.env` o las variables de entorno. Puedes obtener una clave en [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys) u [OpenAI Platform](https://platform.openai.com/api-keys).
+Copia `.env.example` a `.env` y configura `AI_PROVIDER` como `gemini`, `anthropic`, `openai` o `deepseek`. La aplicación de escritorio carga el proveedor y su clave al abrirse desde `.env` o las variables de entorno. Puedes obtener una clave en [Google AI Studio](https://aistudio.google.com/app/apikey), [Anthropic Console](https://console.anthropic.com/settings/keys), [OpenAI Platform](https://platform.openai.com/api-keys) o [DeepSeek Platform](https://platform.deepseek.com/api_keys).
 
 ```bash
 cp .env.example .env
 ```
 
-Para Claude y OpenAI, `faster-whisper` descargará automáticamente el modelo configurado en `WHISPER_MODEL` (por defecto `large-v3`) la primera vez que se analice una grabación. Puedes usar `medium`, `small` o `base` si necesitas reducir el consumo de espacio y memoria.
+Para Claude, OpenAI y DeepSeek, `faster-whisper` descargará automáticamente el modelo configurado en `WHISPER_MODEL` (por defecto `large-v3`) la primera vez que se analice una grabación. Puedes usar `medium`, `small` o `base` si necesitas reducir el consumo de espacio y memoria.
 
 Gemini usa `gemini-4-hydrogen` por defecto. Para OpenAI, elige `gpt-6-luna` o `gpt-6.2-sol` en la GUI o con `OPENAI_MODEL`.
 
@@ -182,10 +182,15 @@ makepkg -si
   ```bash
   uv run classanalizer analyze /ruta/a/clase.mp4 \
     --provider anthropic --model claude-sonnet-5 --subject "Teoria_de_Sistemas"
+    ```
+- **Analizar con DeepSeek:**
+  ```bash
+  uv run classanalizer analyze /ruta/a/clase.mp4 \
+    --provider deepseek --model deepseek-v4-flash --subject "Teoria_de_Sistemas"
   ```
 - **Validar la clave y listar modelos accesibles:**
   ```bash
-  uv run classanalizer validate --provider anthropic
+  uv run classanalizer validate --provider deepseek
   ```
 
 ---
@@ -198,4 +203,3 @@ Consulta la carpeta [`openclaw_skill/`](openclaw_skill/) para usar ClassAnalizer
 ## 📄 Licencia
 
 Este proyecto está distribuido bajo los términos de la Licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.
-

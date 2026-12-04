@@ -11,7 +11,12 @@ from classanalizer.gui import theme
 if TYPE_CHECKING:
     from classanalizer.gui.app import DesktopBridgeApi
 
-PROVIDERS = {"Google Gemini": "gemini", "Anthropic Claude": "anthropic", "OpenAI": "openai"}
+PROVIDERS = {
+    "Google Gemini": "gemini",
+    "Anthropic Claude": "anthropic",
+    "OpenAI": "openai",
+    "DeepSeek": "deepseek",
+}
 MEDIA_FILES = "*.mp3 *.wav *.m4a *.mp4 *.mkv *.webm *.ogg *.aac *.flac *.mov *.avi"
 Caption = tuple[str, str]
 
