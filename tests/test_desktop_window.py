@@ -122,6 +122,8 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertEqual(window.timer.get(), "00:00:00")
         self.assertEqual(window.recording_badge.cget("text"), "En espera")
         self.assertEqual([button.cget("value") for button in window.source_buttons], ["both", "meet", "mic"])
+        self.assertTrue(window.source_buttons[1].instate(["selected"]))
+        self.assertEqual(window.source.get(), "meet")
         window.source_buttons[-1].invoke()
         window.record_subject.set("Redes")
         window.record_button.invoke()

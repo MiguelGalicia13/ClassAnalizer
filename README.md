@@ -122,7 +122,7 @@ uv run classanalizer
 
 El encabezado mantiene visibles el proveedor, el modelo y el idioma de la interfaz y del análisis. La aplicación abre en español. Puedes elegir **English** en el selector **Idioma**. Cuando el proveedor tiene una clave configurada, pulsa **Validar clave** para comprobarla.
 
-1. En **Grabar**, escribe la materia, elige el audio del sistema, el micrófono o ambos y pulsa **Iniciar grabación**. El cronómetro muestra el tiempo transcurrido. Pulsa **Detener y analizar** para generar la guía.
+1. En **Grabar**, escribe la materia y pulsa **Iniciar grabación**. La fuente predeterminada es **Solo audio del sistema**. Puedes elegir el micrófono o ambas fuentes antes de iniciar. El cronómetro muestra el tiempo transcurrido. Pulsa **Detener y analizar** para generar la guía.
 2. En **Importar**, pulsa **Elegir archivo** para seleccionar un audio o video (`.wav`, `.mp3`, `.mp4`, etc.). Ajusta la materia si hace falta y pulsa **Analizar archivo**.
 3. **Resultados** se habilita cuando se genera una guía. Consulta el Markdown y el resumen narrado, abre el PDF o la carpeta de salida y reproduce el audio si está disponible.
 

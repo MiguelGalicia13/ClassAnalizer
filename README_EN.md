@@ -129,7 +129,7 @@ uv run classanalizer
 
 The header keeps the provider, model, and language visible. The app starts in Spanish. Choose **English** from the **Idioma** selector to switch the interface and analysis language. When the provider has a key configured, click **Validate key** to check it.
 
-1. In **Record**, enter the subject, choose system audio, microphone, or both, and click **Start recording**. The timer shows the elapsed time. Click **Stop and analyze** to generate the study guide.
+1. In **Record**, enter the subject and click **Start recording**. The default source is **System audio only**. You can select the microphone or both sources before starting. The timer shows the elapsed time. Click **Stop and analyze** to generate the study guide.
 2. In **Import**, click **Choose file** to select an audio or video file (`.wav`, `.mp3`, `.mp4`, etc.). Adjust the subject if needed and click **Analyze file**.
 3. **Results** becomes available when the guide is generated. Read the Markdown and narrated summary, open the PDF or output folder, and play the audio when available.
 

@@ -41,7 +41,7 @@ class DesktopWindow:
         self.language = tk.StringVar(root, "Español")
         self.provider = tk.StringVar(root)
         self.model = tk.StringVar(root)
-        self.source = tk.StringVar(root, "both")
+        self.source = tk.StringVar(root, "meet")
         self.record_subject = tk.StringVar(root)
         self.import_subject = tk.StringVar(root)
         self.file_info = tk.StringVar(root)
