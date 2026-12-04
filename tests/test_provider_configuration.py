@@ -5,6 +5,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from google.genai.errors import ServerError
+
 from classanalizer.gui import app
 
 
@@ -53,6 +55,39 @@ class ProviderConfigurationTests(unittest.TestCase):
         ):
             self.assertEqual(bridge.get_provider_state("gemini")["available_models"], state["available_models"])
             self.assertEqual(bridge.validate_api_key("gemini")["models"], state["available_models"])
+
+    def test_gui_retries_hydrogen_without_switching_models(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(app, "GEMINI_API_KEY", "local-test-key"),
+            patch("classanalizer.analyzer.genai.Client") as sdk,
+            patch("classanalizer.analyzer.time.sleep"),
+        ):
+            root = Path(directory)
+            audio = root / "clase.wav"
+            with wave.open(str(audio), "wb") as wav:
+                wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                wav.writeframes(b"\x00\x00" * 16000)
+
+            client = sdk.return_value
+            client.files.upload.return_value = SimpleNamespace(
+                name="files/test-audio", state=SimpleNamespace(name="ACTIVE")
+            )
+            generate = client.models.generate_content
+            generate.side_effect = ServerError(503, {"status": "UNAVAILABLE"})
+
+            with patch.object(app, "OUTPUT_DIR", root):
+                result = app.DesktopBridgeApi().run_analysis(
+                    str(audio), "Redes", "gemini-3.6-flash", "gemini", "es"
+                )
+
+            self.assertEqual(result["status"], "error", result)
+            self.assertIn("503", result["message"])
+            self.assertTrue(audio.is_file())
+            self.assertEqual(
+                [call.kwargs["model"] for call in generate.call_args_list],
+                ["gemini-4-hydrogen"] * 3,
+            )
 
     def test_gui_analyzes_wav_with_openai_without_a_key_argument(self):
         transcript = "La clase de redes explica el modelo OSI y la capa de transporte."

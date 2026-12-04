@@ -64,6 +64,7 @@ class OpenAIAnalyzer(BaseAnalyzer):
         try:
             response = self.client.responses.create(
                 model=model or self.default_model,
+                reasoning={"effort":"high"},
                 instructions=system_prompt,
                 input=f"{prompt}\n\n---\n{transcript}\n---",
                 store=False,

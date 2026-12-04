@@ -6,10 +6,6 @@ from classanalizer.config import AI_PROVIDER, GEMINI_HYDROGEN_MODEL
 
 GEMINI_FALLBACK_MODELS = [
     {"id": GEMINI_HYDROGEN_MODEL, "name": "Gemini 4 Hydrogen"},
-    {"id": "gemini-3.7-flash", "name": "Gemini 3.7 Flash"},
-    {"id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash"},
-    {"id": "gemini-3.5-flash", "name": "Gemini 3.5 Flash"},
-    {"id": "gemini-flash-latest", "name": "Gemini Flash Latest"},
 ]
 
 ANTHROPIC_FALLBACK_MODELS = [

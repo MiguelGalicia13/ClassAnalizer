@@ -18,8 +18,5 @@ if ! command -v uv &> /dev/null; then
     fi
 fi
 
-# Activar soporte de renderizado GTK / Wayland
-export WEBKIT_DISABLE_COMPOSITING_MODE=0
-
 # Ejecutar ClassAnalizer
 exec uv run --directory "$SCRIPT_DIR" classanalizer "$@"
