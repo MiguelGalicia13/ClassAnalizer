@@ -120,7 +120,7 @@ uv run classanalizer gui
 uv run classanalizer
 ```
 
-El encabezado mantiene visibles el proveedor, el modelo y el idioma de la interfaz y del análisis. Cuando el proveedor tiene una clave configurada, pulsa **Validar clave** para comprobarla.
+El encabezado mantiene visibles el proveedor, el modelo y el idioma de la interfaz y del análisis. La aplicación abre en español. Puedes elegir **English** en el selector **Idioma**. Cuando el proveedor tiene una clave configurada, pulsa **Validar clave** para comprobarla.
 
 1. En **Grabar**, escribe la materia, elige el audio del sistema, el micrófono o ambos y pulsa **Iniciar grabación**. El cronómetro muestra el tiempo transcurrido. Pulsa **Detener y analizar** para generar la guía.
 2. En **Importar**, pulsa **Elegir archivo** para seleccionar un audio o video (`.wav`, `.mp3`, `.mp4`, etc.). Ajusta la materia si hace falta y pulsa **Analizar archivo**.

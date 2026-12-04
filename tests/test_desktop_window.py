@@ -74,11 +74,12 @@ class DesktopWindowTests(unittest.TestCase):
             results_button = window.navigation[window.results_tab][0]
             self.assertTrue(results_button.instate(["disabled"]))
             self.assertTrue(window.analyze_button.instate(["disabled"]))
-            self.assertEqual(window.file_info.get(), "No file selected")
-            window.navigation[window.import_tab][0].invoke()
-            window.language.set("Español")
-            window._update_language()
+            self.assertEqual(window.language.get(), "Español")
             self.assertEqual(window.file_info.get(), "Ningún archivo seleccionado")
+            window.navigation[window.import_tab][0].invoke()
+            window.language.set("English")
+            window._update_language()
+            self.assertEqual(window.file_info.get(), "No file selected")
             with patch("classanalizer.gui.window.filedialog.askopenfilename", return_value=str(audio)):
                 window.file_button.invoke()
             window.navigation[window.record_tab][0].invoke()
@@ -86,13 +87,13 @@ class DesktopWindowTests(unittest.TestCase):
             self.assertEqual(window.file_info.get(), "clase.wav")
             window.analyze_button.invoke()
             self.assertTrue(window.analyze_button.instate(["disabled"]))
-            self.assertEqual(window.analyze_button.cget("text"), "Analizando…")
+            self.assertEqual(window.analyze_button.cget("text"), "Analyzing…")
             window.analyze_button.invoke()
             self.wait_for_window(window)
 
             show_error.assert_not_called()
             self.assertEqual(analyzer.analyze_audio.call_count, 1)
-            self.assertEqual(analyzer.analyze_audio.call_args.kwargs["language"], "es")
+            self.assertEqual(analyzer.analyze_audio.call_args.kwargs["language"], "en")
             self.assertEqual(str(window.results_tab), window.tabs.select())
             self.assertTrue(results_button.instate(["selected", "!disabled"]))
             self.assertEqual(window.markdown.get("1.0", "end-1c"), markdown)
@@ -119,7 +120,7 @@ class DesktopWindowTests(unittest.TestCase):
         api.run_analysis.return_value = {"status": "error", "message": "Test error"}
         window = self.open_window(api)
         self.assertEqual(window.timer.get(), "00:00:00")
-        self.assertEqual(window.recording_badge.cget("text"), "Standby")
+        self.assertEqual(window.recording_badge.cget("text"), "En espera")
         self.assertEqual([button.cget("value") for button in window.source_buttons], ["both", "meet", "mic"])
         window.source_buttons[-1].invoke()
         window.record_subject.set("Redes")
@@ -127,7 +128,7 @@ class DesktopWindowTests(unittest.TestCase):
         self.wait_for_window(window)
         api.start_recording.assert_called_once_with("Redes", "mic")
         self.assertEqual(window.record_button.cget("style"), "Danger.TButton")
-        self.assertEqual(window.recording_badge.cget("text"), "Recording")
+        self.assertEqual(window.recording_badge.cget("text"), "Grabando")
         self.assertTrue(all(button.instate(["disabled"]) for button in window.source_buttons))
         deadline = time.monotonic() + 2
         while window.timer.get() == "00:00:00" and time.monotonic() < deadline:
@@ -140,9 +141,9 @@ class DesktopWindowTests(unittest.TestCase):
             self.wait_for_window(window)
             show_error.assert_called_once()
         api.stop_recording_and_process.assert_called_once_with()
-        api.run_analysis.assert_called_once_with("recording.wav", "Redes", "model-a", "gemini", "en")
+        api.run_analysis.assert_called_once_with("recording.wav", "Redes", "model-a", "gemini", "es")
         self.assertEqual(window.status_tone, "error")
-        self.assertEqual(window.recording_badge.cget("text"), "Standby")
+        self.assertEqual(window.recording_badge.cget("text"), "En espera")
 
     def test_global_validation_requires_confirmation_and_resets_for_new_provider(self):
         api = Mock(spec=app.DesktopBridgeApi)
@@ -152,15 +153,15 @@ class DesktopWindowTests(unittest.TestCase):
             {"id": "model-a"}, {"id": "model-b"},
         ]}]
         window = self.open_window(api)
-        self.assertEqual(window.validation_label.cget("text"), "Not validated")
+        self.assertEqual(window.validation_label.cget("text"), "Sin validar")
         window.model_box.current(1)
         window.validate_button.invoke()
-        self.assertEqual(window.validation_label.cget("text"), "Validating…")
+        self.assertEqual(window.validation_label.cget("text"), "Validando…")
         self.wait_for_window(window)
-        self.assertEqual(window.validation_label.cget("text"), "Validation failed")
+        self.assertEqual(window.validation_label.cget("text"), "Clave no validada")
         window.validate_button.invoke()
         self.wait_for_window(window)
-        self.assertEqual(window.validation_label.cget("text"), "Valid key")
+        self.assertEqual(window.validation_label.cget("text"), "Clave válida")
         self.assertEqual(window.model.get(), "model-b")
 
         self.root.deiconify()
@@ -170,7 +171,7 @@ class DesktopWindowTests(unittest.TestCase):
         self.wait_for_window(window)
         api.get_provider_state.assert_called_once_with("anthropic")
         self.assertEqual(window.model.get(), "model-a")
-        self.assertEqual(window.validation_label.cget("text"), "Not validated")
+        self.assertEqual(window.validation_label.cget("text"), "Sin validar")
 
     def test_record_cards_stack_and_keyboard_focus_scrolls_at_minimum_size(self):
         api = Mock(spec=app.DesktopBridgeApi)
@@ -181,8 +182,6 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertEqual(window.recording_card.grid_info()["row"], 0)
         self.assertEqual(window.record_canvas.yview(), (0.0, 1.0))
 
-        window.language.set("Español")
-        window._update_language()
         self.root.geometry("800x550")
         self.root.update()
         self.assertEqual(window.recording_card.grid_info()["row"], 1)

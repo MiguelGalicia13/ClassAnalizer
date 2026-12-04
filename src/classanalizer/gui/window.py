@@ -38,7 +38,7 @@ class DesktopWindow:
         self.artifacts: dict[str, Any] = {}
         self.has_key = False
         self.selected_file: Path | None = None
-        self.language = tk.StringVar(root, "English")
+        self.language = tk.StringVar(root, "Español")
         self.provider = tk.StringVar(root)
         self.model = tk.StringVar(root)
         self.source = tk.StringVar(root, "both")
@@ -142,7 +142,7 @@ class DesktopWindow:
             settings, textvariable=self.model, state="readonly", width=1, style="App.TCombobox",
         )
         language = ttk.Combobox(
-            settings, textvariable=self.language, values=("English", "Español"),
+            settings, textvariable=self.language, values=("Español", "English"),
             state="readonly", width=8, style="App.TCombobox",
         )
         language.bind("<<ComboboxSelected>>", self._update_language)
