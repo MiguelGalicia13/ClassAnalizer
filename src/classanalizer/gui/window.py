@@ -245,8 +245,8 @@ class DesktopWindow:
         ).pack(anchor="w", pady=(0, theme.FIELD))
         self.source_buttons = []
         for value, caption in (
-            ("both", ("Sistema y micrófono", "System audio and microphone")),
             ("meet", ("Solo audio del sistema", "System audio only")),
+            ("both", ("Sistema y micrófono", "System audio and microphone")),
             ("mic", ("Solo micrófono", "Microphone only")),
         ):
             button = ttk.Radiobutton(
