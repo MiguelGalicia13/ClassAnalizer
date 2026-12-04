@@ -6,7 +6,7 @@ BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
 
-echo "🎓 Instalando ClassAnalizer en tu sistema Arch Linux..."
+echo "🎓 Instalando el lanzador de ClassAnalizer..."
 
 # 1. Asegurar directorios locales
 mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
@@ -20,8 +20,10 @@ echo "  ✓ Ejecutable enlazado en: $BIN_DIR/classanalizer"
 cp "$SCRIPT_DIR/assets/icon.svg" "$ICON_DIR/classanalizer.svg"
 echo "  ✓ Icono instalado en: $ICON_DIR/classanalizer.svg"
 
-# 4. Instalar archivo .desktop
-sed "s|Exec=classanalizer gui|Exec=$BIN_DIR/classanalizer gui|g" "$SCRIPT_DIR/classanalizer.desktop" > "$APP_DIR/classanalizer.desktop"
+# Resolver HOME al abrir el lanzador permite usar rutas de usuario con espacios.
+launcher='Exec=sh -c "exec \\"\\$HOME/.local/bin/classanalizer\\" gui"'
+desktop_entry=$(<"$SCRIPT_DIR/classanalizer.desktop")
+printf '%s\n' "${desktop_entry/Exec=classanalizer gui/"$launcher"}" > "$APP_DIR/classanalizer.desktop"
 chmod +x "$APP_DIR/classanalizer.desktop"
 echo "  ✓ Acceso directo instalado en: $APP_DIR/classanalizer.desktop"
 

@@ -1,11 +1,10 @@
-import re
 import time
 from pathlib import Path
 from typing import Any, Optional
 
 import anthropic
 
-from classanalizer.base_analyzer import BaseAnalyzer
+from classanalizer.base_analyzer import BaseAnalyzer, split_analysis
 from classanalizer.config import ANTHROPIC_API_KEY, ANTHROPIC_MODEL
 from classanalizer.prompts import get_prompts
 from classanalizer.transcriber import Transcriber
@@ -151,21 +150,4 @@ class ClaudeAnalyzer(BaseAnalyzer):
             system_prompt=system_prompt,
         )
 
-        tts_match = re.search(
-            r"## 🎙️ RESUMEN_TTS_INICIO\s*(.*?)\s*## 🎙️ RESUMEN_TTS_FIN",
-            full_text,
-            re.DOTALL,
-        )
-        if tts_match:
-            tts_text = tts_match.group(1).strip()
-            clean_markdown = re.sub(
-                r"## 🎙️ RESUMEN_TTS_INICIO.*?## 🎙️ RESUMEN_TTS_FIN",
-                "",
-                full_text,
-                flags=re.DOTALL,
-            ).strip()
-        else:
-            tts_text = "Resumen de la clase: " + full_text[:400].replace("#", "")
-            clean_markdown = full_text.strip()
-
-        return clean_markdown, tts_text
+        return split_analysis(full_text)

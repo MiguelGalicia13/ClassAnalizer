@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from classanalizer.recorder import AudioRecorder
-from classanalizer.analyzer_factory import create_analyzer, normalize_provider
+from classanalizer.analyzer_factory import PROVIDERS, create_analyzer, normalize_provider
 from classanalizer.exporter import Exporter
 from classanalizer.config import TTS_VOICE
 
@@ -81,12 +81,12 @@ def handle_stop(
 
             Exporter.export_markdown(markdown_text, md_file)
             Exporter.export_pdf(markdown_text, pdf_file, language=language)
-            Exporter.export_tts_audio(tts_text, tts_file, language=language)
+            tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
             result["artifacts"] = {
                 "markdown": str(md_file),
                 "pdf": str(pdf_file),
-                "tts_audio": str(tts_file),
+                "tts_audio": str(tts_audio) if tts_audio else None,
                 "tts_summary_text": tts_text
             }
         return result
@@ -98,7 +98,7 @@ def main():
     parser.add_argument("--action", choices=["start", "status", "stop"], required=True)
     parser.add_argument("--subject", default="Clase")
     parser.add_argument("--source", default="both", choices=["both", "meet", "mic"])
-    parser.add_argument("--provider", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
+    parser.add_argument("--provider", choices=PROVIDERS, help="Proveedor de IA")
     parser.add_argument("--model", help="Modelo específico del proveedor")
     parser.add_argument("--language", choices=["auto", "es", "en"], default="auto", help="Idioma de salida")
     parser.add_argument("--no-analyze", action="store_true")

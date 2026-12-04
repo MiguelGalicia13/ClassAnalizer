@@ -2,12 +2,11 @@
 [Desktop Entry]
 Name=ClassAnalizer
 GenericName=Asistente de Clases con IA
-Comment=Graba clases virtuales de Google Meet y genera guías de estudio con Gemini o Anthropic Claude
+Comment=Graba o importa clases y genera guías de estudio
 Exec=classanalizer gui
 Icon=classanalizer
 Terminal=false
 Type=Application
-Categories=Education;AudioVideo;Recorder;Office;
-Keywords=meet;recording;gemini;clases;estudio;apuntes;
-StartupNotify=true
-StartupWMClass=ClassAnalizer
+Categories=Education;
+Keywords=grabación;clases;estudio;apuntes;audio;
+StartupWMClass=Classanalizer

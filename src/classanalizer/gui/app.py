@@ -1,9 +1,5 @@
-import json
-import threading
 from pathlib import Path
 from typing import Optional, Dict, Any
-
-import webview
 
 from classanalizer.recorder import AudioRecorder
 from classanalizer.analyzer_factory import (
@@ -21,33 +17,41 @@ from classanalizer.config import (
     DEEPSEEK_API_KEY,
     DEEPSEEK_MODEL,
     GEMINI_API_KEY,
-    GEMINI_MODEL,
+    GEMINI_HYDROGEN_MODEL,
+    OPENAI_API_KEY,
+    OPENAI_MODEL,
     OUTPUT_DIR,
-    TTS_VOICE,
 )
-from classanalizer.platform_utils import get_gui_backend, open_in_system_viewer
+from classanalizer.platform_utils import open_in_system_viewer
 
 
 def get_configured_api_key(provider: str) -> str:
     """Devuelve únicamente la clave configurada para un proveedor."""
-    if provider == "anthropic":
-        return ANTHROPIC_API_KEY
-    if provider == "deepseek":
-        return DEEPSEEK_API_KEY
-    return GEMINI_API_KEY
+    return {
+        "gemini": GEMINI_API_KEY,
+        "anthropic": ANTHROPIC_API_KEY,
+        "openai": OPENAI_API_KEY,
+        "deepseek": DEEPSEEK_API_KEY,
+    }[provider].strip()
 
 
 def get_configured_model(provider: str) -> str:
     """Devuelve el modelo predeterminado del proveedor."""
-    if provider == "anthropic":
-        return ANTHROPIC_MODEL or "claude-sonnet-5"
-    if provider == "deepseek":
-        return DEEPSEEK_MODEL or "deepseek-v4-flash"
-    return GEMINI_MODEL or "gemini-3.7-flash"
+    return {
+        "gemini": GEMINI_HYDROGEN_MODEL,
+        "anthropic": ANTHROPIC_MODEL or "claude-sonnet-5",
+        "openai": OPENAI_MODEL,
+        "deepseek": DEEPSEEK_MODEL or "deepseek-v4-flash",
+    }[provider]
 
 
 def get_models_for_ui(provider: str, api_key: str) -> list[dict[str, Any]]:
     """Obtiene modelos remotos y conserva opciones conocidas si falla la red."""
+    if provider == "gemini":
+        return [
+            model for model in fallback_models_for_provider(provider)
+            if model["id"] == GEMINI_HYDROGEN_MODEL
+        ]
     if not api_key:
         return fallback_models_for_provider(provider)
     try:
@@ -57,42 +61,22 @@ def get_models_for_ui(provider: str, api_key: str) -> list[dict[str, Any]]:
 
 
 class DesktopBridgeApi:
-    def __init__(self):
-        self._window: Optional[webview.Window] = None
-
-    def set_window(self, window: webview.Window):
-        self._window = window
-
     def get_initial_state(self) -> Dict[str, Any]:
         """Devuelve el estado inicial del sistema al cargar la UI."""
-        session = AudioRecorder.get_session_info()
-        provider = normalize_provider(AI_PROVIDER)
-        provider_key = get_configured_api_key(provider)
-        model = get_configured_model(provider)
-        available_models = get_models_for_ui(provider, provider_key)
         return {
-            "provider": provider,
-            "has_api_key": bool(provider_key),
-            "api_key_configured": {
-                "gemini": bool(GEMINI_API_KEY),
-                "anthropic": bool(ANTHROPIC_API_KEY),
-                "deepseek": bool(DEEPSEEK_API_KEY),
-            },
-            "model": model,
-            "available_models": available_models,
+            **self.get_provider_state(AI_PROVIDER),
             "output_dir": str(OUTPUT_DIR),
             "is_recording": AudioRecorder.is_recording(),
-            "active_session": session
+            "active_session": AudioRecorder.get_session_info(),
         }
 
     def get_provider_state(
         self,
         provider: str,
-        api_key: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Devuelve modelos y estado de credenciales para el proveedor elegido."""
         selected_provider = normalize_provider(provider)
-        configured_key = api_key.strip() if api_key and api_key.strip() else get_configured_api_key(selected_provider)
+        configured_key = get_configured_api_key(selected_provider)
         return {
             "provider": selected_provider,
             "has_api_key": bool(configured_key),
@@ -100,53 +84,17 @@ class DesktopBridgeApi:
             "available_models": get_models_for_ui(selected_provider, configured_key),
         }
 
-    def validate_api_key(self, provider: str, api_key: str) -> Dict[str, Any]:
-        """Valida una API key y retorna los modelos accesibles sin exponerla."""
-        if not api_key or not api_key.strip():
-            return {"is_valid": False, "message": "Ingresa una API key para validarla."}
-
+    def validate_api_key(self, provider: str) -> Dict[str, Any]:
+        """Valida la clave configurada y devuelve su estado y sus modelos."""
         selected_provider = normalize_provider(provider)
-        is_valid, message = validate_provider_key(selected_provider, api_key.strip())
-        result: Dict[str, Any] = {"is_valid": is_valid, "message": message}
+        api_key = get_configured_api_key(selected_provider)
+        if not api_key:
+            return {"is_valid": False}
+        is_valid, _ = validate_provider_key(selected_provider, api_key)
+        result: Dict[str, Any] = {"is_valid": is_valid}
         if is_valid:
-            try:
-                models = list_models_for_provider(selected_provider, api_key=api_key.strip())
-                result["models"] = [
-                    {"id": model["id"], "name": model["name"]}
-                    for model in models
-                ]
-            except Exception:
-                result["models"] = fallback_models_for_provider(selected_provider)
+            result["models"] = get_models_for_ui(selected_provider, api_key)
         return result
-
-    def select_file_dialog(self) -> Dict[str, Any]:
-        """Abre un diálogo nativo de Linux para seleccionar un archivo de audio o video."""
-        if not self._window:
-            return {"status": "error", "message": "Ventana no inicializada"}
-
-        file_types = (
-            "Audios y Videos (*.mp3;*.wav;*.m4a;*.mp4;*.mkv;*.webm;*.ogg;*.aac;*.flac)",
-            "Todos los archivos (*.*)"
-        )
-        result = self._window.create_file_dialog(
-            webview.OPEN_DIALOG,
-            allow_multiple=False,
-            file_types=file_types
-        )
-
-        if result and len(result) > 0:
-            selected_path = Path(result[0])
-            size_mb = selected_path.stat().st_size / (1024 * 1024)
-            is_video = selected_path.suffix.lower() in {".mp4", ".mkv", ".mov", ".avi", ".webm"}
-            return {
-                "status": "success",
-                "path": str(selected_path),
-                "filename": selected_path.name,
-                "size_str": f"{size_mb:.2f} MB" if size_mb >= 1 else f"{size_mb * 1024:.1f} KB",
-                "is_video": is_video,
-                "suggested_subject": selected_path.stem.replace("_", " ").replace("-", " ").title()
-            }
-        return {"status": "cancelled"}
 
     def start_recording(self, subject: str, source: str) -> Dict[str, Any]:
         try:
@@ -175,7 +123,6 @@ class DesktopBridgeApi:
         subject: str,
         model: Optional[str] = None,
         provider: Optional[str] = None,
-        api_key: Optional[str] = None,
         language: Optional[str] = "auto",
     ) -> Dict[str, Any]:
         """Procesa un archivo con el proveedor y modelo seleccionados."""
@@ -192,9 +139,11 @@ class DesktopBridgeApi:
             out_dir.mkdir(parents=True, exist_ok=True)
 
             selected_provider = normalize_provider(provider)
+            if selected_provider == "gemini":
+                model = GEMINI_HYDROGEN_MODEL
             analyzer = create_analyzer(
                 provider=selected_provider,
-                api_key=api_key.strip() if api_key and api_key.strip() else None,
+                api_key=get_configured_api_key(selected_provider),
                 model=model,
             )
             markdown_text, tts_text = analyzer.analyze_audio(
@@ -210,7 +159,7 @@ class DesktopBridgeApi:
 
             Exporter.export_markdown(markdown_text, md_file)
             Exporter.export_pdf(markdown_text, pdf_file, language=language)
-            Exporter.export_tts_audio(tts_text, tts_file, language=language)
+            tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
             return {
                 "status": "success",
@@ -218,7 +167,7 @@ class DesktopBridgeApi:
                     "markdown_file": str(md_file),
                     "markdown_content": markdown_text,
                     "pdf_file": str(pdf_file),
-                    "tts_audio_file": str(tts_file),
+                    "tts_audio_file": str(tts_audio) if tts_audio else None,
                     "tts_text": tts_text,
                     "output_dir": str(out_dir)
                 }
@@ -236,21 +185,24 @@ def time_now_date() -> str:
     return datetime.datetime.now().strftime("%Y-%m-%d")
 
 
-def launch_gui():
-    api = DesktopBridgeApi()
-    html_path = Path(__file__).resolve().parent / "templates" / "index.html"
+def launch_gui() -> None:
+    try:
+        import tkinter as tk
+    except ImportError as error:
+        raise SystemExit(
+            "La interfaz requiere Python con Tcl/Tk. En Arch instala tk. "
+            "Consulta las dependencias de tu distribución en el README."
+        ) from error
 
-    window = webview.create_window(
-        title="🎓 ClassAnalizer — Grabador Inteligente y Asistente de Clases",
-        url=str(html_path),
-        js_api=api,
-        width=1120,
-        height=820,
-        min_size=(900, 650),
-        background_color="#0f172a"
-    )
-    api.set_window(window)
-    webview.start(gui=get_gui_backend(), debug=False)
+    from classanalizer.gui.window import DesktopWindow
+
+    try:
+        root = tk.Tk(className="ClassAnalizer")
+    except tk.TclError as error:
+        raise SystemExit(f"No se pudo iniciar la interfaz de ClassAnalizer: {error}") from error
+
+    DesktopWindow(root, DesktopBridgeApi())
+    root.mainloop()
 
 
 if __name__ == "__main__":

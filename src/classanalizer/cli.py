@@ -17,6 +17,7 @@ from rich.live import Live
 
 from classanalizer.recorder import AudioRecorder
 from classanalizer.analyzer_factory import (
+    PROVIDERS,
     create_analyzer,
     get_provider_balance,
     list_models_for_provider,
@@ -29,6 +30,7 @@ from classanalizer.config import (
     ANTHROPIC_MODEL,
     DEEPSEEK_MODEL,
     GEMINI_MODEL,
+    OPENAI_MODEL,
     OUTPUT_DIR,
     TTS_VOICE,
 )
@@ -161,8 +163,12 @@ def process_audio_file(
         chosen_model = model or DEEPSEEK_MODEL or "deepseek-v4-flash"
         provider_label = f"DeepSeek ({chosen_model})"
         processing_message = "Transcribiendo con Whisper y estructurando guía con DeepSeek..."
+    elif selected_provider == "openai":
+        chosen_model = model or OPENAI_MODEL
+        provider_label = f"OpenAI ({chosen_model})"
+        processing_message = "Transcribiendo con Whisper y estructurando guía con OpenAI..."
     else:
-        chosen_model = model or GEMINI_MODEL or "gemini-3.7-flash"
+        chosen_model = model or GEMINI_MODEL
         provider_label = f"Google Gemini ({chosen_model})"
         processing_message = "Subiendo y estructurando guía pedagógica con Gemini..."
 
@@ -195,14 +201,15 @@ def process_audio_file(
         Exporter.export_pdf(markdown_text, pdf_file, language=language)
         
         status.update("[bold magenta]Generando narración en audio (TTS)...")
-        Exporter.export_tts_audio(tts_text, tts_file, language=language)
+        tts_audio = Exporter.export_tts_audio(tts_text, tts_file, language=language)
 
-    send_notification("✨ Guía Generada", f"Tu guía de {subject} está lista en PDF, MD y Audio.")
+    formats = "PDF, MD y audio" if tts_audio else "PDF y MD"
+    send_notification("✨ Guía Generada", f"Tu guía de {subject} está lista en {formats}.")
     console.print(Panel.fit(
         f"[bold green]✨ ¡Guía de estudio generada exitosamente![/bold green]\n\n"
         f"📄 [cyan]Markdown:[/cyan] {md_file}\n"
         f"📕 [cyan]PDF:[/cyan]      {pdf_file}\n"
-        f"🔊 [cyan]Audio TTS:[/cyan] {tts_file}\n"
+        f"🔊 [cyan]Audio TTS:[/cyan] {tts_audio or 'No se pudo generar'}\n"
         f"🎙️ [cyan]Audio Raw:[/cyan] {audio_path}",
         title="🎓 Entregables Generados"
     ))
@@ -318,7 +325,7 @@ def main():
     # Stop
     p_stop = subparsers.add_parser("stop", help="Detiene la grabación y genera la guía")
     p_stop.add_argument("--no-analyze", action="store_true", help="Detiene la grabación sin procesar con IA")
-    p_stop.add_argument("--provider", "-p", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
+    p_stop.add_argument("--provider", "-p", choices=PROVIDERS, help="Proveedor de IA")
     p_stop.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_stop.add_argument(
         "--language",
@@ -333,7 +340,7 @@ def main():
     p_analyze.add_argument("file", help="Ruta al archivo de audio/video (.mp3, .wav, .m4a, .mp4, .mkv)")
     p_analyze.add_argument("--subject", "-s", help="Nombre de la materia")
     p_analyze.add_argument("--outdir", "-o", help="Directorio donde guardar los resultados")
-    p_analyze.add_argument("--provider", "-p", choices=["gemini", "anthropic", "deepseek"], help="Proveedor de IA")
+    p_analyze.add_argument("--provider", "-p", choices=PROVIDERS, help="Proveedor de IA")
     p_analyze.add_argument("--model", "-m", default=None, help="Modelo específico del proveedor")
     p_analyze.add_argument(
         "--language",
@@ -351,7 +358,7 @@ def main():
     p_validate.add_argument(
         "--provider",
         "-p",
-        choices=["gemini", "anthropic", "deepseek"],
+        choices=PROVIDERS,
         help="Proveedor de IA (por defecto, AI_PROVIDER)",
     )
 

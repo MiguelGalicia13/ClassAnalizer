@@ -1,14 +1,11 @@
 from typing import Any, Optional
 
 from classanalizer.base_analyzer import BaseAnalyzer
-from classanalizer.config import AI_PROVIDER
+from classanalizer.config import AI_PROVIDER, GEMINI_HYDROGEN_MODEL
 
 
 GEMINI_FALLBACK_MODELS = [
-    {"id": "gemini-3.7-flash", "name": "Gemini 3.7 Flash (Recomendado)"},
-    {"id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash"},
-    {"id": "gemini-3.5-flash", "name": "Gemini 3.5 Flash"},
-    {"id": "gemini-flash-latest", "name": "Gemini Flash Latest"},
+    {"id": GEMINI_HYDROGEN_MODEL, "name": "Gemini 4 Hydrogen"},
 ]
 
 ANTHROPIC_FALLBACK_MODELS = [
@@ -22,6 +19,19 @@ DEEPSEEK_FALLBACK_MODELS = [
     {"id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro (Máxima precisión)"},
 ]
 
+OPENAI_FALLBACK_MODELS = [
+    {"id": "gpt-6-luna", "name": "GPT-6 Luna"},
+    {"id": "gpt-6.2-sol", "name": "GPT-6.2 Sol"},
+]
+
+_PROVIDER_MODELS = {
+    "gemini": GEMINI_FALLBACK_MODELS,
+    "anthropic": ANTHROPIC_FALLBACK_MODELS,
+    "openai": OPENAI_FALLBACK_MODELS,
+    "deepseek": DEEPSEEK_FALLBACK_MODELS,
+}
+PROVIDERS = tuple(_PROVIDER_MODELS)
+
 
 def normalize_provider(provider: Optional[str] = None) -> str:
     selected = (provider or AI_PROVIDER).lower().strip()
@@ -31,10 +41,10 @@ def normalize_provider(provider: Optional[str] = None) -> str:
         "deepseek-ai": "deepseek",
     }
     selected = aliases.get(selected, selected)
-    if selected not in {"gemini", "anthropic", "deepseek"}:
+    if selected not in PROVIDERS:
         raise ValueError(
             f"Proveedor de IA no reconocido: '{selected}'. "
-            "Usa 'gemini', 'anthropic' o 'deepseek'."
+            f"Proveedores disponibles: {', '.join(PROVIDERS)}."
         )
     return selected
 
@@ -50,6 +60,11 @@ def create_analyzer(
         from classanalizer.deepseek_analyzer import DeepSeekAnalyzer
 
         return DeepSeekAnalyzer(api_key=api_key, model=model)
+
+    if selected == "openai":
+        from classanalizer.openai_analyzer import OpenAIAnalyzer
+
+        return OpenAIAnalyzer(api_key=api_key, model=model)
 
     if selected == "anthropic":
         from classanalizer.claude_analyzer import ClaudeAnalyzer
@@ -89,13 +104,7 @@ def list_models_for_provider(
 def fallback_models_for_provider(provider: str) -> list[dict[str, str]]:
     """Devuelve modelos conocidos para mostrar cuando no hay conexión o API key."""
     selected = normalize_provider(provider)
-    if selected == "deepseek":
-        models = DEEPSEEK_FALLBACK_MODELS
-    elif selected == "anthropic":
-        models = ANTHROPIC_FALLBACK_MODELS
-    else:
-        models = GEMINI_FALLBACK_MODELS
-    return [model.copy() for model in models]
+    return [model.copy() for model in _PROVIDER_MODELS[selected]]
 
 
 def get_provider_balance(

@@ -1,6 +1,19 @@
+import re
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Optional
+
+
+def split_analysis(full_text: str) -> tuple[str, str]:
+    """Separa la guía Markdown del resumen para narración."""
+    pattern = re.compile(
+        r"## 🎙️ RESUMEN_TTS_INICIO\s*(.*?)\s*## 🎙️ RESUMEN_TTS_FIN",
+        re.DOTALL,
+    )
+    summary = pattern.search(full_text)
+    if summary:
+        return pattern.sub("", full_text).strip(), summary.group(1).strip()
+    return full_text.strip(), "Resumen de la clase: " + full_text[:400].replace("#", "")
 
 
 class BaseAnalyzer(ABC):

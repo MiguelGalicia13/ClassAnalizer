@@ -1,11 +1,15 @@
 import asyncio
+import logging
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Optional
 import markdown
 import edge_tts
 
 from classanalizer.config import TTS_VOICE, get_tts_voice
 from classanalizer.platform_utils import IS_WINDOWS
+
+logger = logging.getLogger(__name__)
 
 ACADEMIC_CSS = """
 @page {
@@ -218,14 +222,24 @@ class Exporter:
         output_path: Path,
         voice: Optional[str] = None,
         language: Optional[str] = "auto",
-    ) -> Path:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
+    ) -> Optional[Path]:
+        """Guarda el MP3 completo o devuelve None si falla la síntesis."""
         selected_voice = voice or get_tts_voice(language=language, text=text)
 
-        async def _synthesize():
+        async def _synthesize(target: Path) -> None:
             communicate = edge_tts.Communicate(text, selected_voice)
-            await communicate.save(str(output_path))
+            await communicate.save(str(target))
 
-        asyncio.run(_synthesize())
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=output_path.parent) as directory:
+                temporary_audio = Path(directory) / output_path.name
+                asyncio.run(_synthesize(temporary_audio))
+                if not temporary_audio.stat().st_size:
+                    raise RuntimeError("El servicio de voz devolvió un MP3 vacío.")
+                temporary_audio.replace(output_path)
+        except Exception as exc:
+            logger.warning("No se pudo generar el resumen narrado (%s).", type(exc).__name__)
+            return None
         return output_path
 
