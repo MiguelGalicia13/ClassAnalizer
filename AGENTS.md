@@ -31,7 +31,7 @@ Follow standard Python style: four-space indentation, `snake_case` for functions
 
 ## Testing Guidelines
 
-No test framework or test directory is currently committed. For changes, at minimum run `uv run classanalizer --help` and exercise the affected CLI/GUI path with a representative local audio file. Avoid live Gemini or Anthropic calls in routine checks; use isolated mocks when adding tests for API, transcription, or exporter behavior. Do not commit recordings, generated PDFs/MP3s, credentials, or `.env` files.
+Run the suite with `uv run python -m unittest discover -s tests -v`. Run GUI tests in a graphical session with Tcl/Tk so the window tests can run. For application changes, run `uv run classanalizer --help` and exercise the affected CLI or GUI path with a representative local audio file. Use isolated mocks for provider calls, transcription, and external export services in routine checks. Keep recordings, generated PDFs/MP3s, credentials, and `.env` files out of the repository.
 
 ## Commit & Pull Request Guidelines
 

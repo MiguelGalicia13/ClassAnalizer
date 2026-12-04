@@ -10,7 +10,7 @@ It includes a modern **Graphical Desktop Application (GUI)**, a **CLI**, and a *
 
 ## ✨ Key Features
 
-- 🖥️ **Modern Desktop Application:** Visual interface with tabs for **Live Recording** (real-time timer, audio waves, source selector) and **Import Recordings** (drag/select files with automatic `.mp4` video audio extraction).
+- 🖥️ **Desktop application:** Dark Tkinter interface with a sidebar for recording, importing audio or video files, and viewing results.
 - 🎙️ **Cross-Platform Capture:** Linux uses PipeWire/PulseAudio and Windows captures system output via WASAPI Loopback, with an option to mix the microphone.
 - 🧠 **AI-Powered Analysis:** Native audio processing with Gemini, or local transcription via `faster-whisper` with Claude and OpenAI.
 - 📄 **Study Guide in Markdown (`.md`):** Executive summary, timeline, in-depth conceptual development, glossary, and exam-style question bank.
@@ -99,6 +99,8 @@ uv run python -c "import tkinter; print(tkinter.TkVersion)"
 
 If the system Python cannot load Tkinter, use uv's Python, which includes Tcl/Tk. Run `uv python install 3.14` and then `uv sync --managed-python` to use that interpreter in the project. Run `bash install.sh` after preparing the environment to install the desktop entry and icon.
 
+On Linux, if the Tcl/Tk bundled with uv's Python displays all text in a small fixed-size font, you can switch to a system Python 3.14 with Tkinter installed. If that interpreter is at `/usr/bin/python3`, run `uv sync --no-managed-python --python /usr/bin/python3` to recreate `.venv` with it.
+
 Ensure your audio server is running before recording. On Linux, verify with `pactl info` (it should display a PulseAudio or PipeWire server).
 
 ---
@@ -125,10 +127,15 @@ uv run classanalizer gui
 uv run classanalizer
 ```
 
-Inside the application you can:
-1. **Live Recording:** Enter the subject name, select the audio source, and click *Start Recording*. Monitor elapsed time with the live stopwatch (`00:00:00`) and stop recording when class ends to generate your study guide instantly.
-2. **Import Recordings:** Select an audio or video file (`.mp4`, `.mkv`, `.mp3`, etc.). The app extracts audio and sends it to the AI analyzer with one click.
-3. **Explore Results:** Open the generated PDF in your system viewer, play back the TTS audio summary, or inspect the Markdown guide.
+The header keeps the provider, model, and language visible. The language setting applies to both the interface and the analysis. When the provider has a key configured, click **Validate key** to check it.
+
+1. In **Record**, enter the subject, choose system audio, microphone, or both, and click **Start recording**. The timer shows the elapsed time. Click **Stop and analyze** to generate the study guide.
+2. In **Import**, click **Choose file** to select an audio or video file (`.wav`, `.mp3`, `.mp4`, etc.). Adjust the subject if needed and click **Analyze file**.
+3. **Results** becomes available when the guide is generated. Read the Markdown and narrated summary, open the PDF or output folder, and play the audio when available.
+
+In narrow windows, the recording panels stack and you can scroll to reach the timer and recording button.
+
+To customize the theme, edit the palette and spacing in [`src/classanalizer/gui/theme.py`](src/classanalizer/gui/theme.py). The `apply()` function defines the fonts and control styles. Restart the application to see the changes.
 
 ---
 

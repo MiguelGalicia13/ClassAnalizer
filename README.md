@@ -10,7 +10,7 @@ Cuenta tanto con una **Aplicación de Escritorio Gráfica (GUI)** moderna como c
 
 ## ✨ Características Principales
 
-- 🖥️ **Aplicación de Escritorio Moderna:** Interfaz visual con pestañas para **Grabar en Vivo** (cronómetro en tiempo real, ondas de audio, selector de fuente) o **Importar Grabaciones** (arrastrar/seleccionar archivos con optimización automática de videos `.mp4`).
+- 🖥️ **Aplicación de escritorio:** Interfaz oscura de Tkinter con navegación lateral para grabar, importar archivos de audio o video y consultar resultados.
 - 🎙️ **Captura multiplataforma:** Linux usa PipeWire/PulseAudio y Windows captura la salida del sistema mediante WASAPI Loopback, con opción de mezclar el micrófono.
 - 🧠 **Análisis con IA:** Usa Gemini con audio nativo o Claude y OpenAI con transcripción local mediante `faster-whisper`.
 - 📄 **Guía de Estudio en Markdown (`.md`):** Resumen ejecutivo, cronología, desarrollo conceptual a fondo, glosario y banco de preguntas tipo examen.
@@ -96,6 +96,8 @@ uv run python -c "import tkinter; print(tkinter.TkVersion)"
 
 Si el Python del sistema no puede cargar Tkinter, puedes usar el Python de `uv`, que incluye Tcl/Tk. Ejecuta `uv python install 3.14` y luego `uv sync --managed-python` para que el proyecto use ese intérprete. `bash install.sh` instala el acceso directo y el icono después de preparar el entorno.
 
+En Linux, si el Tcl/Tk incluido con el Python de `uv` muestra todo el texto con una fuente pequeña de tamaño fijo, puedes cambiar al Python 3.14 del sistema con Tkinter instalado. Si ese intérprete está en `/usr/bin/python3`, ejecuta `uv sync --no-managed-python --python /usr/bin/python3` para recrear `.venv` con él.
+
 Comprueba que el servidor de audio esté activo antes de grabar. Puedes verificarlo con `pactl info`; debe mostrar un servidor PulseAudio o PulseAudio sobre PipeWire.
 
 ### 3. Configurar la API Key del proveedor
@@ -118,10 +120,15 @@ uv run classanalizer gui
 uv run classanalizer
 ```
 
-Dentro de la aplicación podrás:
-1. **Grabar en Vivo:** Asigna nombre a la materia, elige la fuente de audio y pulsa *Iniciar Grabación*. Verás el cronómetro en tiempo real (`00:00:00`) y podrás detenerla cuando termine la clase para generar tu guía al instante.
-2. **Importar Grabación:** Selecciona un archivo de audio o video (`.mp4`, `.mkv`, `.mp3`, etc.) y analízalo con el proveedor seleccionado.
-3. **Explorar Resultados:** Abre el PDF directamente en tu visor, reproduce el audio TTS o consulta la guía en Markdown.
+El encabezado mantiene visibles el proveedor, el modelo y el idioma de la interfaz y del análisis. Cuando el proveedor tiene una clave configurada, pulsa **Validar clave** para comprobarla.
+
+1. En **Grabar**, escribe la materia, elige el audio del sistema, el micrófono o ambos y pulsa **Iniciar grabación**. El cronómetro muestra el tiempo transcurrido. Pulsa **Detener y analizar** para generar la guía.
+2. En **Importar**, pulsa **Elegir archivo** para seleccionar un audio o video (`.wav`, `.mp3`, `.mp4`, etc.). Ajusta la materia si hace falta y pulsa **Analizar archivo**.
+3. **Resultados** se habilita cuando se genera una guía. Consulta el Markdown y el resumen narrado, abre el PDF o la carpeta de salida y reproduce el audio si está disponible.
+
+En ventanas estrechas, los paneles de grabación se apilan y puedes desplazarte para llegar al temporizador y al botón de grabación.
+
+Para personalizar el tema, modifica la paleta y el espaciado en [`src/classanalizer/gui/theme.py`](src/classanalizer/gui/theme.py). La función `apply()` define las fuentes y los estilos de los controles. Reinicia la aplicación para ver los cambios.
 
 ### 5. Instalar el Lanzador de Escritorio en Linux (.desktop)
 
