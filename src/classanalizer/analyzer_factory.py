@@ -14,6 +14,11 @@ ANTHROPIC_FALLBACK_MODELS = [
     {"id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5 (Rápido)"},
 ]
 
+DEEPSEEK_FALLBACK_MODELS = [
+    {"id": "deepseek-v4-flash", "name": "DeepSeek V4 Flash (Recomendado)"},
+    {"id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro (Máxima precisión)"},
+]
+
 OPENAI_FALLBACK_MODELS = [
     {"id": "gpt-6-luna", "name": "GPT-6 Luna"},
     {"id": "gpt-6.2-sol", "name": "GPT-6.2 Sol"},
@@ -23,17 +28,23 @@ _PROVIDER_MODELS = {
     "gemini": GEMINI_FALLBACK_MODELS,
     "anthropic": ANTHROPIC_FALLBACK_MODELS,
     "openai": OPENAI_FALLBACK_MODELS,
+    "deepseek": DEEPSEEK_FALLBACK_MODELS,
 }
 PROVIDERS = tuple(_PROVIDER_MODELS)
 
+
 def normalize_provider(provider: Optional[str] = None) -> str:
     selected = (provider or AI_PROVIDER).lower().strip()
-    aliases = {"google": "gemini", "claude": "anthropic"}
+    aliases = {
+        "google": "gemini",
+        "claude": "anthropic",
+        "deepseek-ai": "deepseek",
+    }
     selected = aliases.get(selected, selected)
     if selected not in PROVIDERS:
         raise ValueError(
             f"Proveedor de IA no reconocido: '{selected}'. "
-            "Usa 'gemini', 'anthropic' u 'openai'."
+            f"Proveedores disponibles: {', '.join(PROVIDERS)}."
         )
     return selected
 
@@ -45,6 +56,11 @@ def create_analyzer(
 ) -> BaseAnalyzer:
     """Crea el analizador correspondiente al proveedor seleccionado."""
     selected = normalize_provider(provider)
+    if selected == "deepseek":
+        from classanalizer.deepseek_analyzer import DeepSeekAnalyzer
+
+        return DeepSeekAnalyzer(api_key=api_key, model=model)
+
     if selected == "openai":
         from classanalizer.openai_analyzer import OpenAIAnalyzer
 
@@ -89,3 +105,16 @@ def fallback_models_for_provider(provider: str) -> list[dict[str, str]]:
     """Devuelve modelos conocidos para mostrar cuando no hay conexión o API key."""
     selected = normalize_provider(provider)
     return [model.copy() for model in _PROVIDER_MODELS[selected]]
+
+
+def get_provider_balance(
+    provider: str,
+    api_key: Optional[str] = None,
+) -> dict[str, Any]:
+    """Consulta saldo y disponibilidad cuando el proveedor lo soporta."""
+    selected = normalize_provider(provider)
+    if selected != "deepseek":
+        raise ValueError("La consulta de saldo solo está disponible para DeepSeek.")
+
+    analyzer = create_analyzer(provider=selected, api_key=api_key)
+    return analyzer.get_balance()

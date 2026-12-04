@@ -17,6 +17,8 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL") or GEMINI_HYDROGEN_MODEL
 AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-flash")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL") or "gpt-6-luna"
 

@@ -14,6 +14,8 @@ from classanalizer.config import (
     AI_PROVIDER,
     ANTHROPIC_API_KEY,
     ANTHROPIC_MODEL,
+    DEEPSEEK_API_KEY,
+    DEEPSEEK_MODEL,
     GEMINI_API_KEY,
     GEMINI_HYDROGEN_MODEL,
     OPENAI_API_KEY,
@@ -29,6 +31,7 @@ def get_configured_api_key(provider: str) -> str:
         "gemini": GEMINI_API_KEY,
         "anthropic": ANTHROPIC_API_KEY,
         "openai": OPENAI_API_KEY,
+        "deepseek": DEEPSEEK_API_KEY,
     }[provider].strip()
 
 
@@ -38,6 +41,7 @@ def get_configured_model(provider: str) -> str:
         "gemini": GEMINI_HYDROGEN_MODEL,
         "anthropic": ANTHROPIC_MODEL or "claude-sonnet-5",
         "openai": OPENAI_MODEL,
+        "deepseek": DEEPSEEK_MODEL or "deepseek-v4-flash",
     }[provider]
 
 

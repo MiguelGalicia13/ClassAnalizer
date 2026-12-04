@@ -175,6 +175,27 @@ class DesktopWindowTests(unittest.TestCase):
         self.assertEqual(window.model.get(), "model-a")
         self.assertEqual(window.validation_label.cget("text"), "Sin validar")
 
+    def test_deepseek_loads_and_validates_in_the_provider_selector(self):
+        with (
+            patch.object(app, "AI_PROVIDER", "deepseek"),
+            patch.object(app, "DEEPSEEK_API_KEY", "local-test-key"),
+            patch.object(app, "DEEPSEEK_MODEL", "deepseek-v4-pro"),
+            patch.object(app.AudioRecorder, "is_recording", return_value=False),
+            patch.object(app.AudioRecorder, "get_session_info", return_value=None),
+            patch("classanalizer.deepseek_analyzer.OpenAI") as sdk,
+        ):
+            sdk.return_value.models.list.return_value.data = [Mock(id="deepseek-v4-pro")]
+            window = self.open_window(app.DesktopBridgeApi())
+            self.assertEqual(
+                tuple(window.provider_box.cget("values")),
+                ("Google Gemini", "Anthropic Claude", "OpenAI", "DeepSeek"),
+            )
+            self.assertEqual(window.provider.get(), "DeepSeek")
+            self.assertEqual(window.model.get(), "deepseek-v4-pro")
+            window.validate_button.invoke()
+            self.wait_for_window(window)
+            self.assertEqual(window.validation_label.cget("text"), "Clave válida")
+
     def test_record_cards_stack_and_keyboard_focus_scrolls_at_minimum_size(self):
         api = Mock(spec=app.DesktopBridgeApi)
         api.get_initial_state.return_value = self.mock_provider("gemini")

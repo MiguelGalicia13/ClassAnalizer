@@ -1,6 +1,6 @@
 ---
 name: class-analizer
-description: Records virtual classes (Google Meet, Zoom, Teams) and automatically generates study guides in Markdown, PDF, and audio narration (TTS) using Google Gemini, Anthropic Claude, or OpenAI.
+description: Records virtual classes (Google Meet, Zoom, Teams) and automatically generates study guides in Markdown, PDF, and audio narration (TTS) using Google Gemini, Anthropic Claude, OpenAI, or DeepSeek.
 ---
 
 # ClassAnalizer Skill for OpenClaw
@@ -9,7 +9,7 @@ description: Records virtual classes (Google Meet, Zoom, Teams) and automaticall
 
 This skill enables the OpenClaw agent to control class recordings and generate multi-format academic study summaries.
 
-Set the default provider with `AI_PROVIDER` (`gemini`, `anthropic`, or `openai`) in `.env`. Claude and OpenAI use local transcription with `faster-whisper`, which downloads the Whisper model on the first run.
+Set the default provider with `AI_PROVIDER` (`gemini`, `anthropic`, `openai`, or `deepseek`) in `.env`. Claude, OpenAI, and DeepSeek use local transcription with `faster-whisper`, which downloads the Whisper model on the first run.
 
 ## Supported Commands and Triggers:
 
@@ -26,5 +26,4 @@ Set the default provider with `AI_PROVIDER` (`gemini`, `anthropic`, or `openai`)
    - Execution: `uv run python openclaw_skill/bridge.py --action stop --json`
    - The agent receives the paths to the generated Markdown file, PDF document, and TTS audio narration, and can deliver the summary directly to the user via Telegram/WhatsApp/Discord.
 
-To specify a provider, model, or output language on demand, append `--provider anthropic`, `--model claude-sonnet-5`, or `--language en` / `--language es` / `--language auto` to the `stop` command.
-
+To specify a provider, model, or output language on demand, append `--provider deepseek`, `--model deepseek-v4-flash`, or `--language en` / `--language es` / `--language auto` to the `stop` command.
