@@ -118,8 +118,3 @@ def send_desktop_notification(
         )
     except Exception:
         pass
-
-
-def get_gui_backend() -> str:
-    """Selecciona Qt en Linux y EdgeChromium/WebView2 en Windows."""
-    return "edgechromium" if IS_WINDOWS else "qt"
